@@ -4,6 +4,7 @@ import com.screenprog.application.dtos.*;
 import com.screenprog.application.email_service.EmailService;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.for_optimization.CustomerDetails;
+import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
 import com.screenprog.application.repo.*;
 import com.screenprog.application.security.BCryptEncryption;
@@ -126,14 +127,11 @@ public class CenteralisedService {
      * @return {@link List<Customer>} objects
      * */
     public List<CustomerDetails> getAllCustomer() {
-        List<Tuple> customerDetailsForFrontend = customerRepository.findCustomerDetailsForFrontend();
-        customerDetailsForFrontend.forEach(System.out::println);
-        List<CustomerDetails> list = customerDetailsForFrontend
+        return customerRepository.findCustomerDetailsForFrontend()
                 .stream()
                 .map(t -> new CustomerDetails(t.get(0, Long.class), t.get(1, String.class), t.get(2, String.class),
                         t.get(3, LocalDate.class), t.get(4, String.class)))
                 .toList();
-        return list;
     }
 
 
@@ -176,14 +174,10 @@ public class CenteralisedService {
     /**
      * @return {@link List<Account>} List of all the accounts*/
     public List<AccountDetails> getAllAccounts() {
-        List<Tuple> detailsForFrontend = accountRepository.findAccountDetailsForFrontend();
-        detailsForFrontend.forEach(System.out::println);
-        List<AccountDetails> list = detailsForFrontend
+        return accountRepository.findAccountDetailsForFrontend()
                 .stream().map(t -> new AccountDetails(t.get(0, Long.class), t.get(1, Double.class),
                         t.get(2, Status.class), t.get(3, LocalDateTime.class)))
                 .toList();
-
-        return list;
     }
 
     /**
@@ -489,8 +483,11 @@ public class CenteralisedService {
     /**
      * This method is used to get all the transactions
      * @return {@link List<Transaction>} of all the transactions*/
-    public List<Transaction> getAllTransactions() {
-        return transactionRepository.findAll();
+    public List<TransactionDetails> getAllTransactions() {
+        return transactionRepository.findTransactionsForFrontEnd()
+                .stream()
+                .map(t -> new TransactionDetails(t.get(0, Long.class), t.get(1, Double.class), t.get(2, Double.class), t.get(3, LocalDateTime.class), t.get(4, String.class)))
+                .toList();
     }
 
     /*TODO: Test this method*/
