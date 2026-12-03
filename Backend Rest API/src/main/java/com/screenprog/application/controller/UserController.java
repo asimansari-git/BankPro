@@ -162,7 +162,7 @@ public class UserController {
     /* test passed */
     @GetMapping("transaction-history") // ?accountNumber=************
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #accountNumber)")
-    public ResponseEntity<List<TransactionResponse>> transactions(@RequestParam("id") Long accountNumber) {
+    public ResponseEntity<List<TransactionResponse>> transactions(@RequestParam("accountNumber") Long accountNumber) {
         LOGGER.info("In transaction history");
         return ResponseEntity.ok(userService.getTransactionHistory(accountNumber)
                 .stream()

@@ -33,6 +33,8 @@ public class Transaction {
     @ManyToOne
     @JoinColumn(name = "account_id", nullable = false)
     @JsonBackReference
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Account accountId; //
     @Column(precision = 19, scale = 4)
     private BigDecimal amount;
