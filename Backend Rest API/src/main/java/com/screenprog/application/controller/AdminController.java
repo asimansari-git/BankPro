@@ -68,25 +68,6 @@ public class AdminController {
         return ResponseEntity.ok(new Verified(token, path));
     }
 
-
-    /**
-     * This method is accessible by admin only
-     * @param name Name of the user
-     * @deprecated This method is not used anymore, It was intended for testing
-     * */
-    @Deprecated
-    @GetMapping("/hello")
-    public ResponseEntity<Map<String, String>> hello(@RequestParam String name){
-        Map<String, String> map = new HashMap<>();
-        String formatted = (name == null || name.isBlank())
-                ? "Guest"
-                : Character.toUpperCase(name.charAt(0)) + name.substring(1);
-
-        map.put("msg", "Hello, " + formatted);
-        LOGGER.info("in hello...");
-        return ResponseEntity.ok(map);
-    }
-
     /**
      * This method is accessible by admin only
      * @param adminRegisterDTO AdminRegisterDTO object with username, password and roles
