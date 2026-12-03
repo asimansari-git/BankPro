@@ -28,47 +28,14 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
-    private final CentralizedService service;
     private final OtpService otpService;
     private final RateLimiterService rateLimiterService;
     private final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
 
-    public UserController(UserService userService, CentralizedService service, OtpService otpService, RateLimiterService rateLimiterService) {
+    public UserController(UserService userService, OtpService otpService, RateLimiterService rateLimiterService) {
         this.userService = userService;
-        this.service = service;
         this.otpService = otpService;
         this.rateLimiterService = rateLimiterService;
-    }
-
-    @PostMapping("forgot-pass-email")
-    public ResponseEntity<String> forgotPassEmail(@RequestBody @Valid EmailRequest emailRequest) {
-        LOGGER.info("Inside forgotPassEmail");
-        rateLimiterService.checkLimit("otp:" + emailRequest.email(), 3, java.time.Duration.ofMinutes(10));
-        service.verifyEmailForPassWord(emailRequest.email());
-        return ResponseEntity.ok("If an account exists for this email, an OTP has been sent.");
-    }
-
-    @PostMapping("forgot-pass-change")
-    public ResponseEntity<String> forgotPassChange(@RequestBody @Valid ForgotPass forgotPass) {
-        if (otpService.verifyOtp(forgotPass.email(), forgotPass.otp(), OtpService.OtpPurpose.PASSWORD_RESET)) {
-            otpService.clearOtp(forgotPass.email(), OtpService.OtpPurpose.PASSWORD_RESET);
-            return ResponseEntity.ok(service.changePassword(forgotPass.email(), forgotPass.newPass()));
-        }
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid or expired OTP");
-    }
-
-    @PostMapping("email")
-    public ResponseEntity<String> email(@RequestBody @Valid EmailRequest emailRequest) {
-        rateLimiterService.checkLimit("otp:" + emailRequest.email(), 3, java.time.Duration.ofMinutes(10));
-        return ResponseEntity.ok(userService.email(emailRequest.email()));
-    }
-
-    @PostMapping("verify-email")
-    public ResponseEntity<String> verifyOTP(@RequestBody @Valid EmailRequest emailRequest) {
-        LOGGER.info("Inside verifyOTP");
-        if (otpService.verifyOtp(emailRequest.email(), emailRequest.otp()))
-            return ResponseEntity.ok(otpService.clearOtp(emailRequest.email()));
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid OTP");
     }
 
     /* DONE */
@@ -169,20 +136,6 @@ public class UserController {
             return ResponseEntity.ok(s);
         }
         throw new IllegalArgumentException(s);
-    }
-
-    /*
-     * TODO: Add functionality to check whether the one who is
-     * changing the password is the one who is logged in :o DONE
-     */
-    /* THis end-point is working well */
-    @PostMapping("change-password")
-    @PreAuthorize("@securityService.ownsUsername(authentication.name, #user.username)")
-    public ResponseEntity<UserResponse> changePassword(@RequestBody @Valid ChangePasswordDTO user) {
-        Users userWithUpdatedPassword = service.changePassword(user);
-        if (userWithUpdatedPassword == null)
-            return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(UserResponse.from(userWithUpdatedPassword));
     }
 
     /* TODO: Test this end point :o DONE */

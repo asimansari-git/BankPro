@@ -1,8 +1,5 @@
-package com.screenprog.application.service;
+package com.screenprog.application.auth;
 
-import com.screenprog.application.model.UserPrincipal;
-import com.screenprog.application.model.Users;
-import com.screenprog.application.repo.UsersRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

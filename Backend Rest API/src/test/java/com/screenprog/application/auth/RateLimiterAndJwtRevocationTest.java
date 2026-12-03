@@ -1,9 +1,6 @@
-package com.screenprog.application.security;
+package com.screenprog.application.auth;
 
 import com.screenprog.application.config.JsonProperties;
-import com.screenprog.application.model.UserPrincipal;
-import com.screenprog.application.model.Users;
-import com.screenprog.application.service.JsonWebTokenService;
 import com.screenprog.application.shared.RateLimiterService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;

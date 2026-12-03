@@ -1,4 +1,4 @@
-package com.screenprog.application.service;
+package com.screenprog.application.auth;
 
 import com.screenprog.application.config.JsonProperties;
 import io.jsonwebtoken.Claims;
@@ -164,7 +164,7 @@ public class JsonWebTokenService {
         if (username == null || !username.equals(userDetails.getUsername()) || expiration == null || !expiration.after(new Date())) {
             return false;
         }
-        if (userDetails instanceof com.screenprog.application.model.UserPrincipal principal) {
+        if (userDetails instanceof UserPrincipal principal) {
             Number tv = claims.get("tv", Number.class);
             return tv != null && tv.longValue() == principal.getTokenVersion();
         }

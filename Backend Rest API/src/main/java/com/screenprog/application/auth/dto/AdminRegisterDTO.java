@@ -1,4 +1,4 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.auth.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

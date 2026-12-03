@@ -1,6 +1,6 @@
 package com.screenprog.application.config;
 
-import com.screenprog.application.service.MyUserDetailsService;
+import com.screenprog.application.auth.MyUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

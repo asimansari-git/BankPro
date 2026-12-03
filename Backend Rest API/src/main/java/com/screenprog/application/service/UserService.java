@@ -1,5 +1,7 @@
 package com.screenprog.application.service;
 
+import com.screenprog.application.auth.Users;
+import com.screenprog.application.auth.UsersRepository;
 import com.screenprog.application.dtos.*;
 import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.model.*;
@@ -245,12 +247,6 @@ public class UserService {
 
     public Optional<Customer> getCustomer(Long id) {
        return customerRepository.findWithAccountsByCustomerID(id);
-    }
-
-    public String email(String email) throws IllegalArgumentException{
-        if(customerRepository.existsByEmail(email))
-            throw new IllegalArgumentException("Use a different email ID!\n" + email + " already exist.");
-        return emailService.sendOTP(email);
     }
 
     /**

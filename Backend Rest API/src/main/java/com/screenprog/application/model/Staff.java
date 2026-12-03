@@ -1,5 +1,6 @@
 package com.screenprog.application.model;
 
+import com.screenprog.application.auth.Users;
 import jakarta.persistence.*;
 import lombok.Data;
 

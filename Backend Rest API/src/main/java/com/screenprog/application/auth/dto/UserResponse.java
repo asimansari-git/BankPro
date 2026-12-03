@@ -1,6 +1,6 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.auth.dto;
 
-import com.screenprog.application.model.Users;
+import com.screenprog.application.auth.Users;
 
 import java.util.List;
 

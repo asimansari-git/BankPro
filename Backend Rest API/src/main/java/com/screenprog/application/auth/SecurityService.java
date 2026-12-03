@@ -1,4 +1,4 @@
-package com.screenprog.application.security;
+package com.screenprog.application.auth;
 
 import com.screenprog.application.repo.AccountRepository;
 import org.springframework.stereotype.Service;

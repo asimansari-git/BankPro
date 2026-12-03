@@ -1,4 +1,4 @@
-package com.screenprog.application.model;
+package com.screenprog.application.auth;
 
 
 import jakarta.persistence.Column;

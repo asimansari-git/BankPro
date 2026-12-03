@@ -1,24 +1,19 @@
 package com.screenprog.application.service;
 
-import com.screenprog.application.config.AdminProperties;
+import com.screenprog.application.auth.AuthService;
+import com.screenprog.application.auth.Users;
 import com.screenprog.application.dtos.*;
-import com.screenprog.application.notification.EmailService;
-import com.screenprog.application.notification.OtpService;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.for_optimization.CustomerDetails;
 import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
+import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.repo.*;
-import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -99,49 +94,24 @@ import java.util.Optional;
 @Service
 public class CentralizedService {
 
-    final private UsersRepository usersRepository;
     final private CustomerRepository customerRepository;
     final private AccountRepository accountRepository;
     final private StaffRepository staffRepository;
     final private TransactionsRepository transactionRepository;
     final private EmailService emailService;
-    final private AdminProperties adminProperties;
+    final private AuthService authService;
     final private PasswordEncoder encoder;
 
     private final Logger LOGGER = LoggerFactory.getLogger(CentralizedService.class);
 
-    /**
-     * The constructor for this class
-     * @param usersRepository The repository for users
-     * @param customerRepository The repository for customers
-     * @param accountRepository The repository for accounts
-     * @param staffRepository The repository for staff
-     * @param transactionRepository The repository for transactions
-     * @param emailService The service for sending emails
-     * */
-    public CentralizedService(UsersRepository usersRepository, CustomerRepository customerRepository, AccountRepository accountRepository, StaffRepository staffRepository, TransactionsRepository transactionRepository, EmailService emailService, AdminProperties adminProperties, PasswordEncoder encoder) {
-        this.usersRepository = usersRepository;
+    public CentralizedService(CustomerRepository customerRepository, AccountRepository accountRepository, StaffRepository staffRepository, TransactionsRepository transactionRepository, EmailService emailService, AuthService authService, PasswordEncoder encoder) {
         this.customerRepository = customerRepository;
         this.accountRepository = accountRepository;
         this.staffRepository = staffRepository;
         this.transactionRepository = transactionRepository;
         this.emailService = emailService;
-        this.adminProperties = adminProperties;
+        this.authService = authService;
         this.encoder = encoder;
-    }
-
-    @PostConstruct
-    public void createAdminIfNotExist(){
-        if(!this.usersRepository.existsByUsername(adminProperties.username())){
-            String encoded =  encoder.encode(adminProperties.password());
-            var user = Users
-                    .builder()
-                    .roles(List.of("ADMIN", "STAFF", "USER"))
-                    .username(adminProperties.username())
-                    .password(encoded)
-                    .build();
-            usersRepository.save(user);
-        }
     }
 
 
@@ -176,26 +146,13 @@ public class CentralizedService {
         }
         Customer customer = customerDTO.toCustomer();
         Customer saved = customerRepository.save(customer);
-        String encodedPassword = register(saved.toUser()).getPassword();
+        String encodedPassword = authService.register(saved.toUser()).getPassword();
         saved.setPassword(encodedPassword);
         Customer result = customerRepository.save(saved);
         emailService.sendEmailAsync(result.toCustomerEmail());
         return result;
     }
 
-
-    /**
-     * @deprecated use {@link CentralizedService#register} instead
-     * This method is used to register a customer
-     * @param user {@link Users} object to register
-     * @return {@link Users} object after being saved in the repository
-     * @see BCryptEncryption
-     */
-    @Deprecated
-    private Users registerCustomer(Users user) {
-        user.setPassword(encoder.encode(user.getPassword()));
-        return usersRepository.save(user);
-    }
 
     /**
      * @return {@link List<Account>} List of all the accounts*/
@@ -248,7 +205,7 @@ public class CentralizedService {
      */
     @Transactional
     public Staff addStaff(Staff staff) {
-        String encodedPass = register(staff.toUser()).getPassword();
+        String encodedPass = authService.register(staff.toUser()).getPassword();
         staff.setPassword(encodedPass);
         return staffRepository.save(staff);
     }
@@ -451,129 +408,6 @@ public class CentralizedService {
         return transactions.get(1);
     }
 
-    /**
-     * This method is used to register users for their credentials and it encodes the password
-     * @param user Users object
-     * @return {@link Users} object with id and encoded password
-     * @see BCryptEncryption
-     * */
-    public Users register(Users user) {
-        LOGGER.info("Inside register");
-        if(user.getUsername() == null)
-            throw new IllegalArgumentException("Username cannot be null");
-        if(usersRepository.existsByUsername(user.getUsername()))
-            throw new IllegalStateException("Username already exists");
-        user.setPassword(encoder.encode(user.getPassword()));
-        return usersRepository.save(user);
-    }
-
-    public void registerAdmin(AdminRegisterDTO adminRegisterDTO) throws RuntimeException {
-        var user = this.register(Users.builder()
-                .username(adminRegisterDTO.username())
-                .password(adminRegisterDTO.password())
-                .roles(List.of("USER", "STAFF", "ADMIN"))
-                .build()
-        );
-        if (user == null) {
-            throw new RuntimeException("Failed to create user");
-        }
-
-    }
-
-    /*TODO: Change the working of this function to receive
-       the current password as well and compare it with the
-       current password if password does not matched then don't
-       change the password just throw an error message :o DONE*/
-    /*TODO: Done completed and it's working very well*/
-    /**
-     * This method is used to change the password of user, staff and admin.
-     * It checks the current password if it matches then it encodes and changes the password
-     * @param user {@link ChangePasswordDTO} object
-     * @return {@link Users} object
-     * @see ChangePasswordDTO
-     * @see Users
-     * */
-    @Transactional
-    public Users changePassword(ChangePasswordDTO user) {
-        Users userInDB = usersRepository.findByUsername(user.username());
-        if (userInDB == null)
-            return null;
-        if(!encoder.matches(user.currentPass(), userInDB.getPassword()))
-            throw new IllegalArgumentException("Incorrect current password");
-        String encodedNewPass = encoder.encode(user.newPass());
-        List<String> roles = userInDB.getRoles() != null ? userInDB.getRoles() : List.of();
-        if (roles.contains("ADMIN")) {
-            userInDB.setPassword(encodedNewPass);
-            userInDB.setTokenVersion(userInDB.getTokenVersion() + 1);
-            return usersRepository.save(userInDB);
-        }
-        if (roles.contains("STAFF")) {
-            Staff staff = staffRepository.findByEmail(userInDB.getUsername());
-            if (staff == null)
-                return null;
-            staff.setPassword(encodedNewPass);
-            staffRepository.save(staff);
-            userInDB.setPassword(encodedNewPass);
-            userInDB.setTokenVersion(userInDB.getTokenVersion() + 1);
-            return usersRepository.save(userInDB);
-        }
-        if (roles.contains("USER")) {
-            Customer customer = customerRepository.findById(Long.valueOf(userInDB.getUsername())).orElse(null);
-            if (customer == null)
-                return null;
-            customer.setPassword(encodedNewPass);
-            customerRepository.save(customer);
-            userInDB.setPassword(encodedNewPass);
-            userInDB.setTokenVersion(userInDB.getTokenVersion() + 1);
-            return usersRepository.save(userInDB);
-        }
-        return null;
-    }
-
-
-    /*TODO: Move the below code to the separate service class 'Authentication service' if required*/
-    @Autowired
-    private AuthenticationManager authenticationManager;
-    @Autowired
-    private JsonWebTokenService jwtService;
-    /**
-     * This method is used to verify the user
-     * @param user Users object
-     * @return String - a jwt token
-     * @see JsonWebTokenService
-     * */
-    public String verify(Users user) {
-        Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword()));
-        if (!authentication.isAuthenticated()) return null;
-        long tv = 0L;
-        if (authentication.getPrincipal() instanceof UserPrincipal principal) {
-            tv = principal.getTokenVersion();
-        }
-        return jwtService.generateToken(user.getUsername(), tv);
-    }
-
-    /**
-     * This method is used to get the path of the user
-     * @param user {@link Users} object
-     * @return String of path */
-    public String getPath(Users user) {
-        Users byUsername = usersRepository.findByUsername(user.getUsername());
-        if (byUsername == null || byUsername.getRoles() == null)
-            return "User/Addaccount.html";
-        if(byUsername.getRoles().contains("ADMIN"))
-            return "Admin/staffCustomer.html";
-        if(byUsername.getRoles().contains("STAFF"))
-            return "Staff/Staffacces.html";
-        return customerRepository.findById(Long.valueOf(byUsername.getUsername()))
-                .filter(c -> c.getAccount() != null && !c.getAccount().isEmpty())
-                .map(c -> "User/Accountdetail.html")
-                .orElse("User/Addaccount.html");
-    }
-
-    /**
-     * This method is used to get all the transactions
-     * @return {@link List<Transaction>} of all the transactions*/
     public List<TransactionDetails> getAllTransactions() {
         return transactionRepository.findTransactionsForFrontEnd()
                 .stream()
@@ -584,45 +418,6 @@ public class CentralizedService {
                         t.get(3, Instant.class),
                         t.get(4, String.class)))
                 .toList();
-    }
-
-    /*TODO: Test this method*/
-    public String verifyEmailForPassWord(String email) {
-        if(customerRepository.existsByEmail(email) || staffRepository.existsByEmail(email)){
-            return emailService.sendOTP(email, OtpService.OtpPurpose.PASSWORD_RESET);
-        }
-        return null;
-    }
-
-    /*TODO: Test this method*/
-    @Transactional
-    public String changePassword(String email, String newPass) {
-        String encoded = encoder.encode(newPass);
-        Customer customer = customerRepository.findByEmail(email);
-        if (customer != null) {
-            customer.setPassword(encoded);
-            Users byUsername = usersRepository.findByUsername(customer.getCustomerID().toString());
-            if (byUsername != null) {
-                byUsername.setPassword(encoded);
-                byUsername.setTokenVersion(byUsername.getTokenVersion() + 1);
-                usersRepository.save(byUsername);
-            }
-            customerRepository.save(customer);
-            return "Password changed successfully";
-        }
-        Staff staff = staffRepository.findByEmail(email);
-        if (staff != null) {
-            staff.setPassword(encoded);
-            Users byUsername = usersRepository.findByUsername(staff.getEmail());
-            if (byUsername != null) {
-                byUsername.setPassword(encoded);
-                byUsername.setTokenVersion(byUsername.getTokenVersion() + 1);
-                usersRepository.save(byUsername);
-            }
-            staffRepository.save(staff);
-            return "Password changed successfully";
-        }
-        throw new IllegalArgumentException("User not found for email");
     }
 
     public void requireActive(Account account){

@@ -1,4 +1,4 @@
-package com.screenprog.application.model;
+package com.screenprog.application.auth;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

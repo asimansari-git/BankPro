@@ -1,5 +1,4 @@
 package com.screenprog.application.config;
-import com.screenprog.application.service.JsonWebTokenService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.auditing.DateTimeProvider;

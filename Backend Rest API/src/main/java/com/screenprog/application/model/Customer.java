@@ -1,6 +1,7 @@
 package com.screenprog.application.model;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.screenprog.application.auth.Users;
 import com.screenprog.application.notification.dto.EmailDTO;
 import jakarta.persistence.*;
 import lombok.Data;
