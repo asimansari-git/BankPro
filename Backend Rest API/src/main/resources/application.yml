@@ -9,8 +9,8 @@ spring:
       auto-commit: false
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:true}
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -18,10 +18,6 @@ spring:
   threads:
     virtual:
       enabled: true
-#  security:
-#    user:
-#      name: asim
-#      password: asim
   mail:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}
@@ -34,11 +30,13 @@ spring:
           starttls:
             enable: true
 
-
 frontend:
   url: ${FRONTEND_URL}
+
 app:
   jwt:
     secret-key: ${SECRET_KEY}
-    expiry-duration: 1800000
-
+    expiry-duration: ${JWT_EXPIRY_DURATION:1800000}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD}
