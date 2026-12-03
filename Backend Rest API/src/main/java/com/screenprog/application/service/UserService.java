@@ -75,8 +75,15 @@ public class UserService {
         }
         LOGGER.info("Done, converted");
         applicationsRepository.save(apply);
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        executorService.submit(() -> emailService.sendEmail(apply.toApplicationReceivedEmailDTO()));
+        var emailDto = apply.toApplicationReceivedEmailDTO();
+        ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
+        executorService.submit(() -> {
+            try {
+                emailService.sendEmail(emailDto);
+            } catch (Exception e) {
+                LOGGER.error("Failed to send application received email", e);
+            }
+        });
         executorService.shutdown();
         return "Wait for your verification";
 

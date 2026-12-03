@@ -1,6 +1,8 @@
 package com.screenprog.application.email_service;
 
 import com.screenprog.application.repo.CustomerRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -13,6 +15,7 @@ import java.util.concurrent.Executors;
 @Service //will be used for email verifications
 public class EmailService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(EmailService.class);
     private static final ExecutorService MAIL_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
 
     @Autowired
@@ -44,7 +47,14 @@ public class EmailService {
         message.setSubject("Your OTP");
         message.setText("Your OTP for email verification  : " + otp);
 
-        MAIL_EXECUTOR.submit(() -> mailSender.send(message));
+        MAIL_EXECUTOR.submit(() -> {
+            try {
+                mailSender.send(message);
+            } catch (Exception e) {
+                LOGGER.error("Failed to send OTP email to {}; rolling back OTP", email, e);
+                otpService.clearOtp(email, purpose);
+            }
+        });
 
         return "OTP sent successfully";
     }
