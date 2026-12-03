@@ -1,6 +1,6 @@
 package com.screenprog.application.auth;
 
-import com.screenprog.application.repo.AccountRepository;
+import com.screenprog.application.account.AccountRepository;
 import org.springframework.stereotype.Service;
 
 @Service

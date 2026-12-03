@@ -1,11 +1,11 @@
 package com.screenprog.application.service;
 
+import com.screenprog.application.account.Account;
+import com.screenprog.application.account.AccountRepository;
+import com.screenprog.application.account.DebitCard;
+import com.screenprog.application.account.Status;
 import com.screenprog.application.dtos.TransferDTO;
 import com.screenprog.application.dtos.WithdrawDTO;
-import com.screenprog.application.model.Account;
-import com.screenprog.application.model.DebitCard;
-import com.screenprog.application.model.Status;
-import com.screenprog.application.repo.AccountRepository;
 import com.screenprog.application.repo.TransactionsRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

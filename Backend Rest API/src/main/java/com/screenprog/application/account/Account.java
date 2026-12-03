@@ -1,9 +1,10 @@
-package com.screenprog.application.model;
+package com.screenprog.application.account;
 
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.screenprog.application.customer.Customer;
+import com.screenprog.application.model.Transaction;
 import com.screenprog.application.notification.dto.EmailDTO;
 import jakarta.persistence.*;
 import lombok.Data;

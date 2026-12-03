@@ -1,6 +1,6 @@
-package com.screenprog.application.for_optimization;
+package com.screenprog.application.account.dto;
 
-import com.screenprog.application.model.Status;
+import com.screenprog.application.account.Status;
 
 import java.math.BigDecimal;
 import java.time.Instant;

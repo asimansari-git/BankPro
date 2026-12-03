@@ -1,8 +1,8 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.account.dto;
 
-import com.screenprog.application.model.Account;
-import com.screenprog.application.model.AccountType;
-import com.screenprog.application.model.Status;
+import com.screenprog.application.account.Account;
+import com.screenprog.application.account.AccountType;
+import com.screenprog.application.account.Status;
 
 import java.math.BigDecimal;
 import java.time.Instant;

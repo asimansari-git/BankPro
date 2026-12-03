@@ -1,7 +1,7 @@
 package com.screenprog.application.service;
 
-import com.screenprog.application.customer.Customer;
-import com.screenprog.application.customer.CustomerRepository;
+import com.screenprog.application.account.Account;
+import com.screenprog.application.account.AccountRepository;
 import com.screenprog.application.dtos.*;
 import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.model.*;
@@ -31,53 +31,16 @@ import java.util.concurrent.Executors;
 public class UserService {
 
     private final AccountRepository accountRepository;
-    private final EmailService emailService;
-    private final CustomerRepository customerRepository;
-    private final DebitCardRepository debitCardRepository;
     private final TransactionsRepository transactionsRepository;
     private final CentralizedService centralizedService;
     private final PasswordEncoder encoder;
     private final Logger LOGGER = LoggerFactory.getLogger(UserService.class);
 
-    public UserService(AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, PasswordEncoder encoder) {
+    public UserService(AccountRepository accountRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, PasswordEncoder encoder) {
         this.accountRepository = accountRepository;
-        this.emailService = emailService;
-        this.customerRepository = customerRepository;
-        this.debitCardRepository = debitCardRepository;
         this.transactionsRepository = transactionsRepository;
         this.centralizedService = centralizedService;
         this.encoder = encoder;
-    }
-
-    public BigDecimal getBalance(Long accountNumber) {
-        return accountRepository.findById(accountNumber)
-                .map(Account::getBalance)
-                .orElse(null);
-    }
-
-    /*TODO: Test this function and it's working*/
-    @Transactional
-    public Account openAccount(AccountDTO accountDto) {
-        Optional<Customer> byId = customerRepository.findByIdWithLock(accountDto.customerId());
-        if (byId.isEmpty())
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");
-
-        Customer customer = byId.get();
-        if (customer.getAccount().size() == 2)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Can't open more than 2 accounts");
-        if (customer.getAccount().size() == 1 && customer.getAccount().getFirst().getType().equals(accountDto.type()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Can't open more than one account of same type");
-        var account = new Account();
-        account.setCustomer(customer);
-        account.setBalance(BigDecimal.ZERO);
-        account.setStatus(Status.ACTIVE);
-        account.setType(accountDto.type());
-        DebitCard card = saveDebitCard(accountDto.pin(), customer.getFirstName() + " " + customer.getLastName());
-        account.setCard(card);
-        Account savedAccount = accountRepository.save(account);
-        customer.getAccount().add(savedAccount);
-        emailService.sendEmailAsync(customer.toAccountOpenedEmailDTO());
-        return savedAccount;
     }
 
     /*TODO: Test this end point and it's new functionality of working with pin*/
@@ -135,13 +98,6 @@ public class UserService {
     private Account getAccount(Long accountNumber) {
         return accountRepository.findByAccountNumberWithLock(accountNumber).orElse(null);
     }
-
-    /*TODO: Test this function and it's working*/
-    @Transactional
-    public DebitCard saveDebitCard(String pin, String cardHolderName){
-        return debitCardRepository.save(DebitCard.issue(encoder.encode(pin), cardHolderName));
-    }
-
 
     /*TODO: Test this function it requires pin*/
     @Transactional

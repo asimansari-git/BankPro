@@ -1,6 +1,6 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.account.dto;
 
-import com.screenprog.application.model.DebitCard;
+import com.screenprog.application.account.DebitCard;
 
 import java.time.LocalDate;
 

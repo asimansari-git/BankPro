@@ -36,25 +36,6 @@ public class UserController {
         this.rateLimiterService = rateLimiterService;
     }
 
-    /* TODO: Test this end point :o DONE */
-    /* TODO: This endpoint is working well */
-    @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #accountDTO.customerId())")
-    @PostMapping("open-account")
-    public ResponseEntity<AccountResponse> openAccount(@RequestBody @Valid AccountDTO accountDTO) {
-        LOGGER.info("In openAccount");
-        return ResponseEntity.ok(AccountResponse.from(userService.openAccount(accountDTO)));
-    }
-
-    @PreAuthorize("@securityService.ownsAccount(authentication.name, #accountNumber)")
-    @GetMapping("check-balance")
-    public ResponseEntity<String> checkBalance(@RequestParam Long accountNumber) {
-        LOGGER.info("Checking balance");
-        BigDecimal balance = userService.getBalance(accountNumber);
-        if (balance == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Account number is incorrect");
-        return ResponseEntity.ok(balance.toString());
-    }
-
     /* TODO: This end-point might get suspension */
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PutMapping("withdraw")

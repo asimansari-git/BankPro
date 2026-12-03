@@ -1,9 +1,9 @@
 package com.screenprog.application.service;
 
-import com.screenprog.application.customer.Customer;
-import com.screenprog.application.customer.CustomerRepository;
+import com.screenprog.application.account.Account;
+import com.screenprog.application.account.AccountRepository;
+import com.screenprog.application.account.AccountService;
 import com.screenprog.application.dtos.*;
-import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
 import com.screenprog.application.notification.EmailService;
@@ -93,61 +93,16 @@ import java.util.Optional;
 @Service
 public class CentralizedService {
 
-    final private CustomerRepository customerRepository;
     final private AccountRepository accountRepository;
+    final private AccountService accountService;
     final private TransactionsRepository transactionRepository;
-    final private PasswordEncoder encoder;
 
     private final Logger LOGGER = LoggerFactory.getLogger(CentralizedService.class);
 
-    public CentralizedService(CustomerRepository customerRepository, AccountRepository accountRepository, TransactionsRepository transactionRepository, PasswordEncoder encoder) {
-        this.customerRepository = customerRepository;
+    public CentralizedService(AccountRepository accountRepository, AccountService accountService, TransactionsRepository transactionRepository) {
         this.accountRepository = accountRepository;
+        this.accountService = accountService;
         this.transactionRepository = transactionRepository;
-        this.encoder = encoder;
-    }
-
-    /**
-     * @return {@link List<Account>} List of all the accounts*/
-    public List<AccountDetails> getAllAccounts() {
-        return accountRepository.findAccountDetailsForFrontend()
-                .stream().map(t -> new AccountDetails(t.get(0, Long.class), t.get(1, BigDecimal.class),
-                        t.get(2, Status.class), t.get(3, Instant.class)))
-                .toList();
-    }
-
-    /**
-     * This method is used to add a new account.
-     * It creates a new Account object using the AccountDTO,
-     * saves it in the account repository and returns the saved account.
-     * @param accountDto {@link AccountDTO} object containing account details
-     * @return {@link Optional<Account>} object after being saved in the repository
-     * @see Account
-     * @see AccountDTO
-     * @see AccountRepository
-     * */
-    @Transactional
-    public Optional<Account> addAccount(AccountDTO accountDto) {
-        Optional<Customer> customerOpt = customerRepository.findById(accountDto.customerId());
-        if (customerOpt.isEmpty()) {
-            return Optional.empty();
-        }
-        Customer customer = customerOpt.get();
-        BigDecimal initialBalance = accountDto.balance() != null
-                ? accountDto.balance().setScale(4, RoundingMode.HALF_EVEN)
-                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_EVEN);
-        Account account = new Account();
-        account.setCustomer(customer);
-        account.setBalance(initialBalance);
-        account.setStatus(accountDto.status() != null ? accountDto.status() : Status.ACTIVE);
-        account.setType(accountDto.type());
-        account.setCard(DebitCard.issue(encoder.encode(accountDto.pin()), customer.getFirstName() + " " + customer.getLastName()));
-        accountRepository.save(account);
-        return Optional.of(account);
-    }
-
-    public Page<Account> getAllAccounts(Pageable pageable) {
-        return accountRepository.findAll(pageable);
     }
 
     public Page<Transaction> getAllTransactions(Pageable pageable) {
@@ -319,6 +274,6 @@ public class CentralizedService {
     }
 
     public void requireActive(Account account){
-        if (account.getStatus() != Status.ACTIVE) throw new IllegalStateException("Account is not active");
+        accountService.requireActive(account);
     }
 }

@@ -1,4 +1,4 @@
-package com.screenprog.application.model;
+package com.screenprog.application.account;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;

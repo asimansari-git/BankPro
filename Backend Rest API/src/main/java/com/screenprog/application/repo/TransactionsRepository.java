@@ -1,6 +1,6 @@
 package com.screenprog.application.repo;
 
-import com.screenprog.application.model.Account;
+import com.screenprog.application.account.Account;
 import com.screenprog.application.model.Transaction;
 import jakarta.persistence.Tuple;
 import org.springframework.data.domain.Page;

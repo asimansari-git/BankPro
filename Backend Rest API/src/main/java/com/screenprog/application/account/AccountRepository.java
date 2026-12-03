@@ -1,6 +1,5 @@
-package com.screenprog.application.repo;
+package com.screenprog.application.account;
 
-import com.screenprog.application.model.Account;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.Tuple;
 import org.springframework.data.jpa.repository.JpaRepository;

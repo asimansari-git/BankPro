@@ -1,10 +1,7 @@
 package com.screenprog.application.controller;
 
-import com.screenprog.application.dtos.AccountDTO;
-import com.screenprog.application.dtos.AccountResponse;
 import com.screenprog.application.dtos.StaffDepositWithdrawDTO;
 import com.screenprog.application.dtos.TransactionResponse;
-import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.dtos.TransferDTO;
 import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
@@ -31,34 +28,6 @@ public class StaffController {
 
     public StaffController(CentralizedService service) {
         this.service = service;
-    }
-
-
-    @PostMapping("/add-one-account")
-    public ResponseEntity<Void> addAccount(@RequestBody @Valid AccountDTO account, UriComponentsBuilder ucb) {
-        Optional<Account> accountSaved = service.addAccount(account);
-
-        if(accountSaved.isEmpty())
-            return ResponseEntity.notFound().build();
-
-        URI locationOfNewCustomer = ucb.path("/staff/get-account/{id}")
-                .buildAndExpand(accountSaved.get().getAccountNumber())
-                .toUri();
-        return ResponseEntity.created(locationOfNewCustomer).build();
-    }
-
-    @GetMapping("get-account/{id}")
-    public ResponseEntity<AccountResponse> getById(@PathVariable Long id){
-        Optional<AccountResponse> account = Optional.ofNullable(service.getAccountReadOnly(id))
-                .map(AccountResponse::from);
-        return account.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
-
-    }
-
-    @GetMapping("/get-all-accounts")
-    public ResponseEntity<Page<AccountResponse>> getAllAccounts(@PageableDefault(size = 20) Pageable pageable){
-        return ResponseEntity.ok(service.getAllAccounts(pageable).map(AccountResponse::from));
     }
 
     @GetMapping("all-transactions")

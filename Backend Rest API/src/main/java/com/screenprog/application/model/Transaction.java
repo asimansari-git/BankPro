@@ -1,6 +1,7 @@
 package com.screenprog.application.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.screenprog.application.account.Account;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
