@@ -3,6 +3,7 @@ package com.screenprog.application.controller;
 import com.screenprog.application.dtos.*;
 import com.screenprog.application.email_service.OtpService;
 import com.screenprog.application.model.*;
+import com.screenprog.application.security.RateLimiterService;
 import com.screenprog.application.service.CentralizedService;
 import com.screenprog.application.service.UserService;
 import jakarta.validation.Valid;
@@ -26,23 +27,22 @@ public class UserController {
     private final UserService userService;
     private final CentralizedService service;
     private final OtpService otpService;
+    private final RateLimiterService rateLimiterService;
     private final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
 
-    public UserController(UserService userService, CentralizedService service, OtpService otpService) {
+    public UserController(UserService userService, CentralizedService service, OtpService otpService, RateLimiterService rateLimiterService) {
         this.userService = userService;
         this.service = service;
         this.otpService = otpService;
+        this.rateLimiterService = rateLimiterService;
     }
 
     @PostMapping("forgot-pass-email")
     public ResponseEntity<String> forgotPassEmail(@RequestBody @Valid EmailRequest emailRequest) {
         LOGGER.info("Inside forgotPassEmail");
-        String response = service.verifyEmailForPassWord(emailRequest.email());
-
-        return (response == null) ? ResponseEntity.notFound().build() : ResponseEntity.ok(response);
-
-        // after this user will be redirected to forgot-pass-change via endpoint
-
+        rateLimiterService.checkLimit("otp:" + emailRequest.email(), 3, java.time.Duration.ofMinutes(10));
+        service.verifyEmailForPassWord(emailRequest.email());
+        return ResponseEntity.ok("If an account exists for this email, an OTP has been sent.");
     }
 
     @PostMapping("forgot-pass-change")
@@ -56,6 +56,7 @@ public class UserController {
 
     @PostMapping("email")
     public ResponseEntity<String> email(@RequestBody @Valid EmailRequest emailRequest) {
+        rateLimiterService.checkLimit("otp:" + emailRequest.email(), 3, java.time.Duration.ofMinutes(10));
         return ResponseEntity.ok(userService.email(emailRequest.email()));
     }
 
@@ -116,9 +117,11 @@ public class UserController {
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PutMapping("withdraw")
     public ResponseEntity<TransactionResponse> withdraw(@RequestBody @Valid WithdrawDTO withdrawDTO) {
+        rateLimiterService.checkLimit("pin:" + withdrawDTO.accountNumber(), 5, java.time.Duration.ofMinutes(15));
         Transaction transaction = userService.withdraw(withdrawDTO);
         if (transaction == null)
             return ResponseEntity.notFound().build();
+        rateLimiterService.reset("pin:" + withdrawDTO.accountNumber());
         return ResponseEntity.ok(TransactionResponse.from(transaction));
     }
 
@@ -126,9 +129,11 @@ public class UserController {
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PostMapping("deposit")
     public ResponseEntity<String> deposit(@RequestBody @Valid WithdrawDTO withdrawDTO) {
+        rateLimiterService.checkLimit("pin:" + withdrawDTO.accountNumber(), 5, java.time.Duration.ofMinutes(15));
         Transaction transaction = userService.deposit(withdrawDTO);
         if (transaction == null)
             return ResponseEntity.notFound().build();
+        rateLimiterService.reset("pin:" + withdrawDTO.accountNumber());
         return ResponseEntity.ok("Deposit Successful");
     }
 
@@ -138,9 +143,12 @@ public class UserController {
     @PutMapping("transfer")
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #transferDTO.accountIdOfSender())")
     public ResponseEntity<String> transferAmount(@RequestBody @Valid TransferDTO transferDTO) {
+        rateLimiterService.checkLimit("pin:" + transferDTO.accountIdOfSender(), 5, java.time.Duration.ofMinutes(15));
         String s = userService.transferAmount(transferDTO);
-        if (s.startsWith("Transaction"))
+        if (s.startsWith("Transaction")) {
+            rateLimiterService.reset("pin:" + transferDTO.accountIdOfSender());
             return ResponseEntity.ok(s);
+        }
         throw new IllegalArgumentException(s);
     }
 

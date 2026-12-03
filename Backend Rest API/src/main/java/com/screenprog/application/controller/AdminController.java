@@ -7,6 +7,7 @@ import com.screenprog.application.dtos.StaffResponse;
 import com.screenprog.application.model.Staff;
 import com.screenprog.application.model.Users;
 import com.screenprog.application.model.Verified;
+import com.screenprog.application.security.RateLimiterService;
 import com.screenprog.application.service.CentralizedService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -35,27 +36,32 @@ import java.util.Map;
 public class AdminController {
 
     final private CentralizedService service;
+    final private RateLimiterService rateLimiterService;
     final private Logger LOGGER = LoggerFactory.getLogger(AdminController.class);
-    public AdminController(CentralizedService service) {
+    public AdminController(CentralizedService service, RateLimiterService rateLimiterService) {
         this.service = service;
+        this.rateLimiterService = rateLimiterService;
     }
 
     /**
      * This method is accessible by everyone
      * It's purpose is to log in the user
-     * @param user User object, username and password
+     * @param loginRequest LoginRequest object, username and password
      * @return Verified object with token and path
      * */
     @PostMapping("login")
     public ResponseEntity<Verified> login(@RequestBody @Valid LoginRequest loginRequest){
+        rateLimiterService.checkLimit("login:" + loginRequest.username(), 5, java.time.Duration.ofMinutes(15));
         Users user = Users.builder()
                 .username(loginRequest.username())
                 .password(loginRequest.password())
                 .build();
         String token = service.verify(user);
         String path = null;
-        if (token != null)
+        if (token != null) {
+            rateLimiterService.reset("login:" + loginRequest.username());
             path = service.getPath(user);
+        }
         return ResponseEntity.ok(new Verified(token, path));
     }
 
