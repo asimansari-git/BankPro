@@ -37,7 +37,7 @@ import static com.screenprog.application.security.BCryptEncryption.encoder;
  * underlying database and uses EmailService for sending out notifications.
  *
  * <p>
- * The CenteralisedService handles operations related to users, customers, accounts, staff, and transactions using various repositories.
+ * The Centerlized Service handles operations related to users, customers, accounts, staff, and transactions using various repositories.
  * It integrates with EmailService for notifications. The service uses Spring's @Service annotation for dependency injection,
  * ensuring seamless interaction with the database while leveraging SLF4J for logging.
  * </p>
@@ -274,12 +274,12 @@ public class CentralizedService {
      * */
     @Transactional
     public Transaction deposit(Long accountId, BigDecimal amount) {
+        if(amount == null || amount.compareTo(BigDecimal.ZERO) <= 0)
+            throw new IllegalArgumentException("Deposit amount must be positive");
+
         Account account = getAccount(accountId);
         if(account == null)
             return null;
-
-//        if(amount.compareTo(BigDecimal.ZERO) <= 0)
-//            throw new IllegalArgumentException("Deposit amount must be positive");
 
         account.setBalance(account.getBalance().add(amount).setScale(4, RoundingMode.HALF_EVEN));
         Transaction transaction = Transaction.builder()
@@ -313,9 +313,10 @@ public class CentralizedService {
      */
     @Transactional
     public Transaction withdraw(Long accountId, BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0)
+            throw new IllegalArgumentException("Withdraw amount must be positive");
         Account account = getAccount(accountId);
-        if(account == null)
-            return null;
+        if(account == null) return null;
 
         if(account.getBalance().subtract(amount).compareTo(BigDecimal.valueOf(100)) < 0)
             throw new IllegalArgumentException("Insufficient balance");
@@ -341,7 +342,7 @@ public class CentralizedService {
      * @see AccountRepository
      */
     public Account getAccount(Long accountId) {
-        return accountRepository.findById(accountId).orElse(null);
+        return accountRepository.findByAccountNumberWithLock(accountId).orElse(null);
     }
 
     /**
@@ -376,8 +377,21 @@ public class CentralizedService {
      */
     @Transactional
     public Transaction transferAmount(TransferDTO transferDTO) {
-        Account accountOfReceiver = getAccount(transferDTO.accountIdOfReceiver());
-        Account accountOfSender = getAccount(transferDTO.accountIdOfSender());
+        if (transferDTO.balance() ==null || transferDTO.balance().compareTo(BigDecimal.ZERO) <= 0){
+            throw  new IllegalArgumentException("Balance must be positive");
+        }
+
+        Account accountOfReceiver = null;
+        Account accountOfSender = null;
+        if (transferDTO.accountIdOfSender() < transferDTO.accountIdOfReceiver()) {
+            accountOfSender = getAccount(transferDTO.accountIdOfSender());
+            accountOfReceiver = getAccount(transferDTO.accountIdOfReceiver());
+        }
+        else {
+            accountOfReceiver = getAccount(transferDTO.accountIdOfReceiver());
+            accountOfSender = getAccount(transferDTO.accountIdOfSender());
+        }
+
 
         if (accountOfReceiver == null)
             return Transaction.builder().description("Receiver account is incorrect").build();
