@@ -51,7 +51,7 @@ public class StaffController {
 
     @GetMapping("get-account/{id}")
     public ResponseEntity<AccountResponse> getById(@PathVariable Long id){
-        Optional<AccountResponse> account = Optional.ofNullable(service.getAccount(id))
+        Optional<AccountResponse> account = Optional.ofNullable(service.getAccountReadOnly(id))
                 .map(AccountResponse::from);
         return account.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());

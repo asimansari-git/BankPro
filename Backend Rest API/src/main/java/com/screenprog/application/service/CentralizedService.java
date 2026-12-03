@@ -348,6 +348,10 @@ public class CentralizedService {
         return accountRepository.findByAccountNumberWithLock(accountId).orElse(null);
     }
 
+    public Account getAccountReadOnly(Long accountId) {
+        return accountRepository.findById(accountId).orElse(null);
+    }
+
     /**
      * It retrieves a customer by its id
      * @param id Long id of the customer

@@ -5,14 +5,14 @@ import com.screenprog.application.model.AccountType;
 import com.screenprog.application.model.Status;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record AccountResponse(
         Long accountNumber,
         BigDecimal balance,
         Status status,
         AccountType type,
-        LocalDate openDate,
+        LocalDateTime openDate,
         DebitCardSummary card
 ) {
     public static AccountResponse from(Account account) {
