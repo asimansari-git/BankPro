@@ -35,7 +35,7 @@ public class UserController {
     }
 
     @PostMapping("forgot-pass-email")
-    public ResponseEntity<String> forgotPassEmail(@RequestBody EmailRequest emailRequest) {
+    public ResponseEntity<String> forgotPassEmail(@RequestBody @Valid EmailRequest emailRequest) {
         LOGGER.info("Inside forgotPassEmail");
         String response = service.verifyEmailForPassWord(emailRequest.email());
 
@@ -46,7 +46,7 @@ public class UserController {
     }
 
     @PostMapping("forgot-pass-change")
-    public ResponseEntity<String> forgotPassChange(@RequestBody ForgotPass forgotPass) {
+    public ResponseEntity<String> forgotPassChange(@RequestBody @Valid ForgotPass forgotPass) {
         if (otpService.verifyOtp(forgotPass.email(), forgotPass.otp(), OtpService.OtpPurpose.PASSWORD_RESET)) {
             otpService.clearOtp(forgotPass.email(), OtpService.OtpPurpose.PASSWORD_RESET);
             return ResponseEntity.ok(service.changePassword(forgotPass.email(), forgotPass.newPass()));
@@ -55,12 +55,12 @@ public class UserController {
     }
 
     @PostMapping("email")
-    public ResponseEntity<String> email(@RequestBody EmailRequest emailRequest) {
+    public ResponseEntity<String> email(@RequestBody @Valid EmailRequest emailRequest) {
         return ResponseEntity.ok(userService.email(emailRequest.email()));
     }
 
     @PostMapping("verify-email")
-    public ResponseEntity<String> verifyOTP(@RequestBody EmailRequest emailRequest) {
+    public ResponseEntity<String> verifyOTP(@RequestBody @Valid EmailRequest emailRequest) {
         LOGGER.info("Inside verifyOTP");
         if (otpService.verifyOtp(emailRequest.email(), emailRequest.otp()))
             return ResponseEntity.ok(otpService.clearOtp(emailRequest.email()));
@@ -69,7 +69,7 @@ public class UserController {
 
     /* DONE */
     @PostMapping("register")
-    public ResponseEntity<Map<String, String>> applyToBeACustomer(@ModelAttribute ApplicationDTO applicationDTO,
+    public ResponseEntity<Map<String, String>> applyToBeACustomer(@Valid @ModelAttribute ApplicationDTO applicationDTO,
             @RequestParam("signature") MultipartFile signature,
             @RequestParam("image") MultipartFile image,
             @RequestParam("card") MultipartFile card) throws java.io.IOException {

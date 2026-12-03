@@ -1,4 +1,11 @@
 package com.screenprog.application.dtos;
 
-public record ChangePasswordDTO(String username, String currentPass, String newPass) {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record ChangePasswordDTO(
+        @NotBlank String username,
+        @NotBlank String currentPass,
+        @NotBlank @Size(min = 8) String newPass
+) {
 }

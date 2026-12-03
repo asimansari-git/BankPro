@@ -1,4 +1,10 @@
 package com.screenprog.application.model;
 
-public record EmailRequest(String email, String otp) {
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record EmailRequest(
+        @NotBlank @Email String email,
+        String otp
+) {
 }

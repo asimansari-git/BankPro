@@ -1,17 +1,20 @@
 package com.screenprog.application.dtos;
 
 import com.screenprog.application.model.Customer;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
 public record CustomerDTO(
-        String firstName,
-        String lastName,
-        String dob,
-        String address,
-        String password,
-        String phoneNumber,
-        String email,
+        @NotBlank String firstName,
+        @NotBlank String lastName,
+        @NotBlank String dob,
+        @NotBlank String address,
+        @NotBlank @Size(min = 8) String password,
+        @NotBlank String phoneNumber,
+        @NotBlank @Email String email,
         byte[] image) {
     /*This method  is converting the CustomerDTO object into Customer object
     * to save it into database*/
