@@ -12,14 +12,26 @@ public class SecurityService {
     }
 
     public boolean ownsAccount(String username, Long accountNumber) {
-        return accountRepository.existsByAccountNumberAndCustomer_CustomerID(accountNumber, Long.valueOf(username));
+        Long customerId = parseCustomerId(username);
+        return customerId != null && accountRepository.existsByAccountNumberAndCustomer_CustomerID(accountNumber, customerId);
     }
 
     public boolean ownsCustomerId(String username, Long customerId){
-        return Long.valueOf(username).equals(customerId);
+        Long authId = parseCustomerId(username);
+        return authId != null && authId.equals(customerId);
     }
+
     public boolean ownsUsername(String authUsername, String sentUsername){
-        return authUsername.equals(sentUsername);
+        return authUsername != null && authUsername.equals(sentUsername);
+    }
+
+    private Long parseCustomerId(String username) {
+        if (username == null) return null;
+        try {
+            return Long.valueOf(username);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
 }

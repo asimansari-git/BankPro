@@ -2,6 +2,7 @@ package com.screenprog.application.config;
 
 import com.screenprog.application.model.Application;
 import com.screenprog.application.service.JsonWebTokenService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +36,12 @@ public class JWTFilter extends OncePerRequestFilter {
 
         if(authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
-            username = jsonWebTokenService.extractUsername(token);
+            try {
+                username = jsonWebTokenService.extractUsername(token);
+            } catch (JwtException | IllegalArgumentException e) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
         }
         if(username != null && SecurityContextHolder.getContext().getAuthentication() == null){
             UserDetails userDetails = context.getBean(UserDetailsService.class).loadUserByUsername(username);

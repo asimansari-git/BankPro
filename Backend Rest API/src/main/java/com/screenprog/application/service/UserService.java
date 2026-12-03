@@ -237,7 +237,7 @@ public class UserService {
 
     /*TODO: Test this function*/
     public List<Transaction> getTransactionHistory(Long accountNumber) {
-        return transactionsRepository.findAllByAccountId(accountRepository.findById(accountNumber).orElse(null));
+        return transactionsRepository.findAllByAccountId_AccountNumber(accountNumber);
     }
 
     public Optional<Customer> getCustomer(Long id) {

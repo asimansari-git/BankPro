@@ -13,6 +13,8 @@ import java.util.List;
 public interface TransactionsRepository extends JpaRepository<Transaction, Long> {
     List<Transaction> findAllByAccountId(Account accountNumber);
 
+    List<Transaction> findAllByAccountId_AccountNumber(Long accountNumber);
+
     @Query("SELECT transactionId, amount, balanceLeft, transactionDate, description FROM Transaction")
     List<Tuple> findTransactionsForFrontEnd();
 }

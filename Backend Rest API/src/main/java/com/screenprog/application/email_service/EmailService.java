@@ -6,11 +6,14 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 
 @Service //will be used for email verifications
 public class EmailService {
+
+    private static final ExecutorService MAIL_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
 
     @Autowired
     private JavaMailSender mailSender;
@@ -38,7 +41,7 @@ public class EmailService {
         message.setText("Your OTP for email verification  : "
                 + otp);
 
-        Executors.newSingleThreadExecutor().submit(() -> mailSender.send(message));
+        MAIL_EXECUTOR.submit(() -> mailSender.send(message));
 
         return "OTP sent successfully";
     }
