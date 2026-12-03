@@ -4,13 +4,10 @@ import com.screenprog.application.dtos.AccountDTO;
 import com.screenprog.application.dtos.AccountResponse;
 import com.screenprog.application.dtos.ApplicationResponse;
 import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
-import com.screenprog.application.dtos.CustomerResponse;
 import com.screenprog.application.dtos.StaffDepositWithdrawDTO;
 import com.screenprog.application.dtos.TransactionResponse;
 import com.screenprog.application.for_optimization.AccountDetails;
-import com.screenprog.application.dtos.CustomerDTO;
 import com.screenprog.application.dtos.TransferDTO;
-import com.screenprog.application.for_optimization.CustomerDetails;
 import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
 import com.screenprog.application.service.ApplicationsService;
@@ -69,35 +66,9 @@ public class StaffController {
         return ResponseEntity.ok(service.getAllAccounts(pageable).map(AccountResponse::from));
     }
 
-    /*TODO: test this end-point :o DONE*/
-    /*TODO: This is completed and working very well*/
-    /*TODO: Do not touch it! It's working very fine*/
-    @PostMapping("/add-one-customer")
-    public ResponseEntity<Void> addCustomer(@Valid @ModelAttribute CustomerDTO customer, UriComponentsBuilder ucb){
-        LOGGER.info("Inside add one customer");
-        Customer customer1 = service.addCustomer(customer);
-        URI locationOfNewCustomer = ucb.path("/staff/get-customer/{id}")
-                .buildAndExpand(customer1.getCustomerID())
-                .toUri();
-        return ResponseEntity.created(locationOfNewCustomer).build();
-    }
-
     @GetMapping("all-transactions")
     public ResponseEntity<Page<TransactionResponse>> allTransactions(@PageableDefault(size = 20) Pageable pageable){
         return ResponseEntity.ok(service.getAllTransactions(pageable).map(TransactionResponse::from));
-    }
-    @GetMapping("/get-customer")
-    public ResponseEntity<CustomerResponse> getCustomer(@RequestParam Long id){
-        Customer customer = service.getCustomer(id);
-        if(customer == null)
-            return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok(CustomerResponse.from(customer));
-    }
-
-    @GetMapping("/get-all-customers")
-    public ResponseEntity<Page<CustomerDetails>> getAllCustomers(@PageableDefault(size = 20) Pageable pageable){
-        return ResponseEntity.ok(service.getAllCustomers(pageable));
     }
 
 

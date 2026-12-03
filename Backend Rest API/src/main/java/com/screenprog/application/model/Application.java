@@ -1,6 +1,6 @@
 package com.screenprog.application.model;
 
-import com.screenprog.application.dtos.CustomerDTO;
+import com.screenprog.application.customer.dto.CustomerDTO;
 import com.screenprog.application.notification.dto.EmailDTO;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

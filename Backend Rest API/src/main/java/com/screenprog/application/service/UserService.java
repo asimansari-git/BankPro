@@ -1,7 +1,7 @@
 package com.screenprog.application.service;
 
-import com.screenprog.application.auth.Users;
-import com.screenprog.application.auth.UsersRepository;
+import com.screenprog.application.customer.Customer;
+import com.screenprog.application.customer.CustomerRepository;
 import com.screenprog.application.dtos.*;
 import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.model.*;
@@ -37,11 +37,10 @@ public class UserService {
     private final DebitCardRepository debitCardRepository;
     private final TransactionsRepository transactionsRepository;
     private final CentralizedService centralizedService;
-    private final UsersRepository usersRepository;
     private final PasswordEncoder encoder;
     private final Logger LOGGER = LoggerFactory.getLogger(UserService.class);
 
-    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, UsersRepository usersRepository, PasswordEncoder encoder) {
+    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, PasswordEncoder encoder) {
         this.applicationsRepository = applicationsRepository;
         this.accountRepository = accountRepository;
         this.emailService = emailService;
@@ -49,7 +48,6 @@ public class UserService {
         this.debitCardRepository = debitCardRepository;
         this.transactionsRepository = transactionsRepository;
         this.centralizedService = centralizedService;
-        this.usersRepository = usersRepository;
         this.encoder = encoder;
     }
 
@@ -243,38 +241,6 @@ public class UserService {
 
     public Page<Transaction> getTransactionHistory(Long accountNumber, Pageable pageable) {
         return transactionsRepository.findAllByAccountId_AccountNumber(accountNumber, pageable);
-    }
-
-    public Optional<Customer> getCustomer(Long id) {
-       return customerRepository.findWithAccountsByCustomerID(id);
-    }
-
-    /**
-     * This method is used to save the customer credentials after verifying the application.
-     * It takes the customerDTO and the image of the customer then it creates a customer object
-     * and saves it in the database, then it creates the user credentials and saves them in the
-     * database by calling the saveCredentials method.
-     * @param customerDTO CustomerDTO object containing the customer details
-     * @param image the image of the customer in bytes
-     * @return the saved Customer object
-     * @see CustomerDTO
-     * @see Customer
-     * @see Users
-     */
-    @Transactional
-    public Customer registerCustomer(CustomerDTO customerDTO, byte[] image) {
-        if (customerRepository.existsByEmail(customerDTO.email())) {
-            throw new IllegalStateException("Customer already exists for email: " + customerDTO.email());
-        }
-        Customer customer = customerDTO.toCustomer();
-        customer.setImage(image);
-        Customer saved = customerRepository.save(customer);
-        Users user = saved.toUser();
-        if (usersRepository.existsByUsername(user.getUsername())) {
-            throw new IllegalStateException("Credentials already exist for username: " + user.getUsername());
-        }
-        usersRepository.save(user);
-        return saved;
     }
 
 }

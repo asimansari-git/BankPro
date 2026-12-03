@@ -1,4 +1,4 @@
-package com.screenprog.application.for_optimization;
+package com.screenprog.application.customer.dto;
 
 import java.time.LocalDate;
 

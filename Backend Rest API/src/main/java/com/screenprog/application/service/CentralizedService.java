@@ -1,10 +1,9 @@
 package com.screenprog.application.service;
 
-import com.screenprog.application.auth.AuthService;
-import com.screenprog.application.auth.Users;
+import com.screenprog.application.customer.Customer;
+import com.screenprog.application.customer.CustomerRepository;
 import com.screenprog.application.dtos.*;
 import com.screenprog.application.for_optimization.AccountDetails;
-import com.screenprog.application.for_optimization.CustomerDetails;
 import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
 import com.screenprog.application.notification.EmailService;
@@ -97,60 +96,16 @@ public class CentralizedService {
     final private CustomerRepository customerRepository;
     final private AccountRepository accountRepository;
     final private TransactionsRepository transactionRepository;
-    final private EmailService emailService;
-    final private AuthService authService;
     final private PasswordEncoder encoder;
 
     private final Logger LOGGER = LoggerFactory.getLogger(CentralizedService.class);
 
-    public CentralizedService(CustomerRepository customerRepository, AccountRepository accountRepository, TransactionsRepository transactionRepository, EmailService emailService, AuthService authService, PasswordEncoder encoder) {
+    public CentralizedService(CustomerRepository customerRepository, AccountRepository accountRepository, TransactionsRepository transactionRepository, PasswordEncoder encoder) {
         this.customerRepository = customerRepository;
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
-        this.emailService = emailService;
-        this.authService = authService;
         this.encoder = encoder;
     }
-
-
-    /**
-     * This method is used to get all the customers
-     * @return {@link List<Customer>} objects
-     * */
-    public List<CustomerDetails> getAllCustomer() {
-        return customerRepository.findCustomerDetailsForFrontend()
-                .stream()
-                .map(t -> new CustomerDetails(t.get(0, Long.class), t.get(1, String.class), t.get(2, String.class),
-                        t.get(3, LocalDate.class), t.get(4, String.class)))
-                .toList();
-    }
-
-
-    /**
-     * This method ids used to add a new customer.
-     * It converts the CustomerDTO to a Customer object,
-     * saves it in the customer repository, calls register method and sends a verification email.
-     * @param customerDTO {@link CustomerDTO} object containing customer details
-     * @see Customer
-     * @see CustomerDTO
-     * @see CentralizedService#register
-     * @see EmailService#sendEmail
-     * @return {@link Customer} after being saved in the repository
-     */
-    @Transactional
-    public Customer addCustomer(CustomerDTO customerDTO) {
-        if (customerRepository.existsByEmail(customerDTO.email())) {
-            throw new IllegalStateException("Customer email already exists");
-        }
-        Customer customer = customerDTO.toCustomer();
-        Customer saved = customerRepository.save(customer);
-        String encodedPassword = authService.register(saved.toUser()).getPassword();
-        saved.setPassword(encodedPassword);
-        Customer result = customerRepository.save(saved);
-        emailService.sendEmailAsync(result.toCustomerEmail());
-        return result;
-    }
-
 
     /**
      * @return {@link List<Account>} List of all the accounts*/
@@ -193,10 +148,6 @@ public class CentralizedService {
 
     public Page<Account> getAllAccounts(Pageable pageable) {
         return accountRepository.findAll(pageable);
-    }
-
-    public Page<CustomerDetails> getAllCustomers(Pageable pageable) {
-        return customerRepository.findCustomerDetailsPage(pageable);
     }
 
     public Page<Transaction> getAllTransactions(Pageable pageable) {
@@ -295,16 +246,6 @@ public class CentralizedService {
 
     public Account getAccountReadOnly(Long accountId) {
         return accountRepository.findById(accountId).orElse(null);
-    }
-
-    /**
-     * It retrieves a customer by its id
-     * @param id Long id of the customer
-     * @return {@link Customer} object
-     * @see Customer
-     * @see CustomerRepository*/
-    public Customer getCustomer(Long id) {
-        return customerRepository.findById(id).orElse(null);
     }
 
 

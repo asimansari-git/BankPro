@@ -1,6 +1,6 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.customer.dto;
 
-import com.screenprog.application.model.Customer;
+import com.screenprog.application.customer.Customer;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

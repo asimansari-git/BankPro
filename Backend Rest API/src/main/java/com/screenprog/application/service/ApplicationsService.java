@@ -1,13 +1,13 @@
 package com.screenprog.application.service;
 
+import com.screenprog.application.customer.Customer;
+import com.screenprog.application.customer.CustomerRepository;
+import com.screenprog.application.customer.CustomerService;
 import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
-import com.screenprog.application.dtos.CustomerDTO;
-import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.model.Application;
 import com.screenprog.application.model.ApplicationStatus;
-import com.screenprog.application.model.Customer;
+import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.repo.ApplicationsRepository;
-import com.screenprog.application.repo.CustomerRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,23 +80,13 @@ public class ApplicationsService {
 
     private final EmailService emailService;
     private final ApplicationsRepository applicationsRepository;
-    private final UserService userService;
+    private final CustomerService customerService;
     private final Logger LOGGER = LoggerFactory.getLogger(ApplicationsService.class);
 
-
-    /**
-     * Constructor for ApplicationsService
-     * @param emailService EmailService
-     * @param applicationsRepository ApplicationsRepository
-     * @see EmailService
-     * @see ApplicationsRepository
-     * @see CustomerRepository
-     * @see UsersRepository
-     * */
-    public ApplicationsService(EmailService emailService, ApplicationsRepository applicationsRepository, UserService userService) {
+    public ApplicationsService(EmailService emailService, ApplicationsRepository applicationsRepository, CustomerService customerService) {
         this.emailService = emailService;
         this.applicationsRepository = applicationsRepository;
-        this.userService = userService;
+        this.customerService = customerService;
     }
 
     /**
@@ -148,7 +138,7 @@ public class ApplicationsService {
             executorService.submit(() -> {
                 try {
                     var customerDTO = value.toCustomerDTO();
-                    Customer customer = userService.registerCustomer(customerDTO, value.getImage());
+                    Customer customer = customerService.registerCustomer(customerDTO, value.getImage());
                     emailService.sendEmail(customer.toApplicationVerifiedEmail());
                 } catch (Exception e) {
                     LOGGER.error("Failed to register verified application {}", value.getId(), e);

@@ -1,6 +1,7 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.customer.dto;
 
-import com.screenprog.application.model.Customer;
+import com.screenprog.application.customer.Customer;
+import com.screenprog.application.dtos.AccountResponse;
 
 import java.time.LocalDate;
 import java.util.List;

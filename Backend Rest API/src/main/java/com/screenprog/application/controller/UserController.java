@@ -70,16 +70,6 @@ public class UserController {
         }
     }
 
-    @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #id)")
-    @GetMapping("dashboard")
-    public ResponseEntity<CustomerResponse> dashboard(@RequestParam Long id) {
-        LOGGER.info("We passed into dashboard endpoint");
-        return userService.getCustomer(id)
-                .map(CustomerResponse::from)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
     /* TODO: Test this end point :o DONE */
     /* TODO: This endpoint is working well */
     @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #accountDTO.customerId())")
