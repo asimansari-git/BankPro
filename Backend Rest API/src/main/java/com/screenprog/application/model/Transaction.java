@@ -42,7 +42,7 @@ public class Transaction {
     private BigDecimal balanceLeft;
 
     @CreatedDate
-    @Column(updatable = false)
+    @Column(updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
     private LocalDateTime transactionDate;
     private String description; //= "Deposited by - 12389778";
 

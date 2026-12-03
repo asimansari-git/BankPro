@@ -89,7 +89,7 @@ public class Customer {
             columnDefinition = "TIMESTAMP WITH TIME ZONE"
     )
     private LocalDateTime lastModifiedAt;
-    @Lob
+    @Column(columnDefinition = "BYTEA")
     private byte[] image;
 
     public Customer(String firstName, String lastName, LocalDate dob, String address, String password, String phoneNumber, String email, byte[] image) {
