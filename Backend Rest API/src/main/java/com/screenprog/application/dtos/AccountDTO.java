@@ -2,13 +2,15 @@ package com.screenprog.application.dtos;
 
 import com.screenprog.application.model.AccountType;
 import com.screenprog.application.model.Status;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import java.math.BigDecimal;
 
 public record AccountDTO (
-    Long customerId,
+    @NotNull Long customerId,
     BigDecimal balance,
     Status status,
-    AccountType type,
-    Integer pin
+    @NotNull AccountType type,
+    @NotNull @Pattern(regexp = "^\\d{4}$") String pin
 ){}

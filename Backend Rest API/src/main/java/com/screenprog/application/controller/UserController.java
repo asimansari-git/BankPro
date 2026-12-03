@@ -108,7 +108,7 @@ public class UserController {
     /* TODO: This endpoint is working well */
     @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #accountDTO.customerId())")
     @PostMapping("open-account")
-    public ResponseEntity<Account> openAccount(@RequestBody AccountDTO accountDTO) {
+    public ResponseEntity<Account> openAccount(@RequestBody @Valid AccountDTO accountDTO) {
         LOGGER.info("In openAccount");
         return ResponseEntity.ok(userService.openAccount(accountDTO));
     }

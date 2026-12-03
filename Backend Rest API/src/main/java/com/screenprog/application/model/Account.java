@@ -69,7 +69,7 @@ public class Account {
     @JsonManagedReference
     private List<Transaction> transactions;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "card_id")
     private DebitCard card;
 

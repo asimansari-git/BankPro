@@ -211,19 +211,22 @@ public class CentralizedService {
      * */
     @Transactional
     public Optional<Account> addAccount(AccountDTO accountDto) {
-
-        if(customerRepository.existsById(accountDto.customerId())){
-            Customer customer = new Customer();
-            customer.setCustomerID(accountDto.customerId());
-            Account account = new Account();
-            account.setCustomer(customer);
-            account.setBalance(accountDto.balance().setScale(4, RoundingMode.HALF_EVEN));
-            account.setStatus(accountDto.status());
-            account.setType(accountDto.type());
-            accountRepository.save(account);
-            return Optional.of(account);
+        Optional<Customer> customerOpt = customerRepository.findById(accountDto.customerId());
+        if (customerOpt.isEmpty()) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        Customer customer = customerOpt.get();
+        BigDecimal initialBalance = accountDto.balance() != null
+                ? accountDto.balance().setScale(4, RoundingMode.HALF_EVEN)
+                : BigDecimal.ZERO.setScale(4, RoundingMode.HALF_EVEN);
+        Account account = new Account();
+        account.setCustomer(customer);
+        account.setBalance(initialBalance);
+        account.setStatus(accountDto.status() != null ? accountDto.status() : Status.ACTIVE);
+        account.setType(accountDto.type());
+        account.setCard(DebitCard.issue(encoder.encode(accountDto.pin()), customer.getFirstName() + " " + customer.getLastName()));
+        accountRepository.save(account);
+        return Optional.of(account);
     }
 
     /**

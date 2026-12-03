@@ -19,7 +19,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -105,8 +104,16 @@ public class UserService {
         DebitCard card = saveDebitCard(accountDto.pin(), customer.getFirstName() + " " + customer.getLastName());
         account.setCard(card);
         Account savedAccount = accountRepository.save(account);
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        executorService.submit(() -> emailService.sendEmail(customer.toAccountOpenedEmailDTO()));
+        customer.getAccount().add(savedAccount);
+        var emailDto = customer.toAccountOpenedEmailDTO();
+        ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
+        executorService.submit(() -> {
+            try {
+                emailService.sendEmail(emailDto);
+            } catch (Exception e) {
+                LOGGER.error("Failed to send account opened email", e);
+            }
+        });
         executorService.shutdown();
         return savedAccount;
     }
@@ -167,21 +174,10 @@ public class UserService {
         return accountRepository.findByAccountNumberWithLock(accountNumber).orElse(null);
     }
 
-    private final Random random = new Random();
-
     /*TODO: Test this function and it's working*/
     @Transactional
-    public DebitCard saveDebitCard(Integer pin, String cardHolderName){
-        var cvv = String.valueOf(random.nextInt(1000)); // Random 3 digit cvv
-        var currentDate = LocalDate.now();
-        var expiryDate = LocalDate.of(currentDate.getYear()+5, currentDate.getMonth(), 1);
-        var debitCard = DebitCard.builder()
-                .cardHolderName(cardHolderName)
-                .cvv(cvv)
-                .expirationDate(expiryDate)
-                .pin(encoder.encode(pin.toString()))
-                .build();
-        return debitCardRepository.save(debitCard);
+    public DebitCard saveDebitCard(String pin, String cardHolderName){
+        return debitCardRepository.save(DebitCard.issue(encoder.encode(pin), cardHolderName));
     }
 
 
@@ -192,6 +188,8 @@ public class UserService {
         if(account == null)
             return null;
         centralizedService.requireActive(account);
+        if (account.getCard() == null)
+            throw new IllegalStateException("Account has no debit card");
         if(!encoder.matches(withdrawDTO.pin(), account.getCard().getPin()))
             throw  new IllegalArgumentException("Incorrect pin - withdrawal failed");
         if(account.getBalance().subtract(withdrawDTO.balance()).compareTo(BigDecimal.valueOf(100)) <= 0)
@@ -217,13 +215,16 @@ public class UserService {
         if(account == null)
             return null;
         centralizedService.requireActive(account);
+        if (account.getCard() == null)
+            throw new IllegalStateException("Account has no debit card");
         if(withdrawDTO.balance().compareTo(BigDecimal.ZERO) <= 0)
             throw new IllegalArgumentException("Deposit amount must be positive");
         if(!encoder.matches(withdrawDTO.pin(), account.getCard().getPin()))
-            throw  new IllegalArgumentException("Incorrect pin - withdrawal failed");
+            throw new IllegalArgumentException("Incorrect pin - deposit failed");
         account.setBalance(account.getBalance().add(withdrawDTO.balance()).setScale(4, RoundingMode.HALF_EVEN));
         Transaction transaction = Transaction.builder()
                 .accountId(account)
+                .description("Deposited by user")
                 .amount(withdrawDTO.balance().setScale(4, RoundingMode.HALF_EVEN))
                 .balanceLeft(account.getBalance().setScale(4, RoundingMode.HALF_EVEN))
                 .build();

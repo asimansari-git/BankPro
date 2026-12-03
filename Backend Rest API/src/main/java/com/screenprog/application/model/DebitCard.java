@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
 
 
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Data
 public class DebitCard {
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     @Id
     @SequenceGenerator(
             name = "debit_card_seq",
@@ -42,8 +44,19 @@ public class DebitCard {
     private LocalDate expirationDate;
     private String pin;
 
-    @OneToOne(mappedBy = "card", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "card")
     @JsonBackReference
     private Account account;
+
+    public static DebitCard issue(String encodedPin, String cardHolderName) {
+        String cvv = String.format("%03d", SECURE_RANDOM.nextInt(1000));
+        LocalDate now = LocalDate.now();
+        return DebitCard.builder()
+                .cardHolderName(cardHolderName)
+                .cvv(cvv)
+                .expirationDate(LocalDate.of(now.getYear() + 5, now.getMonth(), 1))
+                .pin(encodedPin)
+                .build();
+    }
 }
 
