@@ -37,15 +37,17 @@ public class UserService {
     private final CustomerRepository customerRepository;
     private final DebitCardRepository debitCardRepository;
     private final TransactionsRepository transactionsRepository;
+    private final CentralizedService centralizedService;
     private final Logger LOGGER = LoggerFactory.getLogger(UserService.class);
 
-    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository) {
+    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService) {
         this.applicationsRepository = applicationsRepository;
         this.accountRepository = accountRepository;
         this.emailService = emailService;
         this.customerRepository = customerRepository;
         this.debitCardRepository = debitCardRepository;
         this.transactionsRepository = transactionsRepository;
+        this.centralizedService = centralizedService;
     }
 
 
@@ -123,13 +125,17 @@ public class UserService {
             accountOfSender = getAccount(transferDTO.accountIdOfSender());
             accountOfReceiver = getAccount(transferDTO.accountIdOfReceiver());
         }
-        
+
         if (accountOfSender == null)
             return "Sender account is incorrect";
         if(!encoder.matches(transferDTO.pin(), accountOfSender.getCard().getPin()))
             return "Incorrect pin - Transaction failed!";
         if (accountOfReceiver == null)
             return "Receiver account is incorrect";
+
+        centralizedService.requireActive(accountOfReceiver);
+        centralizedService.requireActive(accountOfSender);
+
         if (accountOfSender.getBalance().subtract(transferDTO.balance()).compareTo(BigDecimal.valueOf(100)) <= 0)
             return "Insufficient balance";
 
@@ -182,6 +188,7 @@ public class UserService {
         Account account = getAccount(withdrawDTO.accountNumber());
         if(account == null)
             return null;
+        centralizedService.requireActive(account);
         if(!encoder.matches(withdrawDTO.pin(), account.getCard().getPin()))
             throw  new IllegalArgumentException("Incorrect pin - withdrawal failed");
         if(account.getBalance().subtract(withdrawDTO.balance()).compareTo(BigDecimal.valueOf(100)) <= 0)
@@ -206,7 +213,7 @@ public class UserService {
         Account account = getAccount(withdrawDTO.accountNumber());
         if(account == null)
             return null;
-
+        centralizedService.requireActive(account);
         if(withdrawDTO.balance().compareTo(BigDecimal.ZERO) <= 0)
             throw new IllegalArgumentException("Deposit amount must be positive");
         if(!encoder.matches(withdrawDTO.pin(), account.getCard().getPin()))

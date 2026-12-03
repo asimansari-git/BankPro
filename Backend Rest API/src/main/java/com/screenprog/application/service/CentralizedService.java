@@ -11,11 +11,9 @@ import com.screenprog.application.repo.*;
 import com.screenprog.application.security.BCryptEncryption;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -280,6 +278,7 @@ public class CentralizedService {
         Account account = getAccount(accountId);
         if(account == null)
             return null;
+        requireActive(account);
 
         account.setBalance(account.getBalance().add(amount).setScale(4, RoundingMode.HALF_EVEN));
         Transaction transaction = Transaction.builder()
@@ -317,6 +316,7 @@ public class CentralizedService {
             throw new IllegalArgumentException("Withdraw amount must be positive");
         Account account = getAccount(accountId);
         if(account == null) return null;
+        requireActive(account);
 
         if(account.getBalance().subtract(amount).compareTo(BigDecimal.valueOf(100)) < 0)
             throw new IllegalArgumentException("Insufficient balance");
@@ -377,9 +377,8 @@ public class CentralizedService {
      */
     @Transactional
     public Transaction transferAmount(TransferDTO transferDTO) {
-        if (transferDTO.balance() ==null || transferDTO.balance().compareTo(BigDecimal.ZERO) <= 0){
+        if (transferDTO.balance() ==null || transferDTO.balance().compareTo(BigDecimal.ZERO) <= 0)
             throw  new IllegalArgumentException("Balance must be positive");
-        }
 
         Account accountOfReceiver = null;
         Account accountOfSender = null;
@@ -392,11 +391,14 @@ public class CentralizedService {
             accountOfSender = getAccount(transferDTO.accountIdOfSender());
         }
 
-
         if (accountOfReceiver == null)
             return Transaction.builder().description("Receiver account is incorrect").build();
         if (accountOfSender == null)
             return Transaction.builder().description("Sender account is incorrect").build();
+
+        requireActive(accountOfReceiver);
+        requireActive(accountOfSender);
+
         if (accountOfSender.getBalance().subtract(transferDTO.balance()).compareTo(BigDecimal.valueOf(100)) < 0)
             return Transaction.builder().description("Insufficient balance").build();
 
@@ -562,5 +564,9 @@ public class CentralizedService {
         customerRepository.save(customer);
         usersRepository.save(byUsername);
         return "Password changed successfully";
+    }
+
+    public void requireActive(Account account){
+        if (account.getStatus() != Status.ACTIVE) throw new IllegalStateException("Account is not active");
     }
 }
