@@ -2,15 +2,12 @@ package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.AccountDTO;
 import com.screenprog.application.dtos.AccountResponse;
-import com.screenprog.application.dtos.ApplicationResponse;
-import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
 import com.screenprog.application.dtos.StaffDepositWithdrawDTO;
 import com.screenprog.application.dtos.TransactionResponse;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.dtos.TransferDTO;
 import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
-import com.screenprog.application.service.ApplicationsService;
 import com.screenprog.application.service.CentralizedService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -30,12 +27,10 @@ import java.util.Optional;
 @RequestMapping("/staff")
 public class StaffController {
     final private CentralizedService service;
-    final private ApplicationsService applicationsService;
     final private Logger LOGGER = LoggerFactory.getLogger(StaffController.class);
 
-    public StaffController(CentralizedService service, ApplicationsService applicationsService) {
+    public StaffController(CentralizedService service) {
         this.service = service;
-        this.applicationsService = applicationsService;
     }
 
 
@@ -88,27 +83,6 @@ public class StaffController {
         if (transaction == null)
             return ResponseEntity.notFound().build();
         return ResponseEntity.ok("Withdrawal Successful");
-    }
-
-    @GetMapping("get-pending-application")
-    public ResponseEntity<List<ApplicationResponse>> getPendingApplications(){
-        List<ApplicationResponse> pendingApplications = applicationsService.getPendingApplications()
-                .stream()
-                .map(ApplicationResponse::from)
-                .toList();
-        return pendingApplications.isEmpty()?
-                ResponseEntity.notFound().build():
-                ResponseEntity.ok(pendingApplications);
-    }
-
-    /*TODO: implement customer creation if application is verified :o DONE */
-    /*TODO: Test this implementation :o DONE*/
-    @PostMapping("update-applications")
-    public ResponseEntity<List<ApplicationResponse>> updateApplicationStatus(@RequestBody @Valid List<ApplicationStatusUpdateDTO> applications){
-        return ResponseEntity.ok(applicationsService.updateApplications(applications)
-                .stream()
-                .map(ApplicationResponse::from)
-                .toList());
     }
 
     /*TODO: Add a feature to fetch the pending accounts to make them active*/

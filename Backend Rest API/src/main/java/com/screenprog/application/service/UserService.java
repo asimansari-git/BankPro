@@ -30,7 +30,6 @@ import java.util.concurrent.Executors;
 @Service
 public class UserService {
 
-    private final ApplicationsRepository applicationsRepository;
     private final AccountRepository accountRepository;
     private final EmailService emailService;
     private final CustomerRepository customerRepository;
@@ -40,8 +39,7 @@ public class UserService {
     private final PasswordEncoder encoder;
     private final Logger LOGGER = LoggerFactory.getLogger(UserService.class);
 
-    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, PasswordEncoder encoder) {
-        this.applicationsRepository = applicationsRepository;
+    public UserService(AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, PasswordEncoder encoder) {
         this.accountRepository = accountRepository;
         this.emailService = emailService;
         this.customerRepository = customerRepository;
@@ -50,37 +48,6 @@ public class UserService {
         this.centralizedService = centralizedService;
         this.encoder = encoder;
     }
-
-
-
-    @Transactional
-    public String applyCustomer(ApplicationDTO applicationDTO,
-                                MultipartFile image,
-                                MultipartFile verificationId,
-                                MultipartFile signatureImage) {
-        LOGGER.info("Inside service");
-        if (customerRepository.existsByEmail(applicationDTO.email())) {
-            throw new IllegalStateException("Email already registered");
-        }
-        Application apply = applicationDTO.toApplication(encoder);
-        try {
-            apply.setImage(image.getBytes());
-            LOGGER.info("image is converted");
-            apply.setVerificationId(verificationId.getBytes());
-            LOGGER.info("card is converted");
-            apply.setSignatureImage(signatureImage.getBytes());
-            LOGGER.info("signature is converted");
-        } catch (IOException e) {
-            throw new RuntimeException("Image conversion failed" +
-                    ":",e);
-        }
-        LOGGER.info("Done, converted");
-        applicationsRepository.save(apply);
-        emailService.sendEmailAsync(apply.toApplicationReceivedEmailDTO());
-        return "Wait for your verification";
-
-    }
-
 
     public BigDecimal getBalance(Long accountNumber) {
         return accountRepository.findById(accountNumber)

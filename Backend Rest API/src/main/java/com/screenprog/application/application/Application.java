@@ -1,4 +1,4 @@
-package com.screenprog.application.model;
+package com.screenprog.application.application;
 
 import com.screenprog.application.customer.dto.CustomerDTO;
 import com.screenprog.application.notification.dto.EmailDTO;

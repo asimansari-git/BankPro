@@ -28,46 +28,12 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
-    private final OtpService otpService;
     private final RateLimiterService rateLimiterService;
     private final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
 
-    public UserController(UserService userService, OtpService otpService, RateLimiterService rateLimiterService) {
+    public UserController(UserService userService, RateLimiterService rateLimiterService) {
         this.userService = userService;
-        this.otpService = otpService;
         this.rateLimiterService = rateLimiterService;
-    }
-
-    /* DONE */
-    @PostMapping("register")
-    public ResponseEntity<Map<String, String>> applyToBeACustomer(@Valid @ModelAttribute ApplicationDTO applicationDTO,
-            @RequestParam("signature") MultipartFile signature,
-            @RequestParam("image") MultipartFile image,
-            @RequestParam("card") MultipartFile card) throws java.io.IOException {
-        LOGGER.info("Inside method");
-        validateImageUpload(signature, "signature");
-        validateImageUpload(image, "image");
-        validateImageUpload(card, "card");
-        if (!otpService.consumeVerifiedEmail(applicationDTO.email())) {
-            throw new IllegalArgumentException("Email not verified or verification expired");
-        }
-        String s = userService.applyCustomer(applicationDTO, image, card, signature);
-        Map<String, String> response = new HashMap<>();
-        response.put("message", s);
-        return ResponseEntity.ok(response);
-    }
-
-    private void validateImageUpload(MultipartFile file, String fieldName) {
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Missing required file: " + fieldName);
-        }
-        if (file.getSize() > 5 * 1024 * 1024) {
-            throw new IllegalArgumentException("File too large (max 5MB): " + fieldName);
-        }
-        String contentType = file.getContentType();
-        if (contentType == null || (!contentType.equalsIgnoreCase("image/png") && !contentType.equalsIgnoreCase("image/jpeg"))) {
-            throw new IllegalArgumentException("Invalid file type for " + fieldName + " (only PNG/JPEG allowed)");
-        }
     }
 
     /* TODO: Test this end point :o DONE */

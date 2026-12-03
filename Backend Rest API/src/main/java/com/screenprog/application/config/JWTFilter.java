@@ -1,6 +1,5 @@
 package com.screenprog.application.config;
 
-import com.screenprog.application.model.Application;
 import com.screenprog.application.auth.JsonWebTokenService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

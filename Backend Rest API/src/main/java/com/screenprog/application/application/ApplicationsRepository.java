@@ -1,6 +1,5 @@
-package com.screenprog.application.repo;
+package com.screenprog.application.application;
 
-import com.screenprog.application.model.Application;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
