@@ -1,9 +1,7 @@
 package com.screenprog.application.service;
 
-import com.screenprog.application.dtos.AccountDTO;
-import com.screenprog.application.dtos.ChangePasswordDTO;
-import com.screenprog.application.dtos.CustomerDTO;
-import com.screenprog.application.dtos.TransferDTO;
+import com.screenprog.application.config.AdminProperties;
+import com.screenprog.application.dtos.*;
 import com.screenprog.application.email_service.EmailService;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.for_optimization.CustomerDetails;
@@ -13,9 +11,11 @@ import com.screenprog.application.repo.*;
 import com.screenprog.application.security.BCryptEncryption;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -105,6 +105,7 @@ public class CentralizedService {
     final private StaffRepository staffRepository;
     final private TransactionsRepository transactionRepository;
     final private EmailService emailService;
+    final private AdminProperties adminProperties;
 
     private final Logger LOGGER = LoggerFactory.getLogger(CentralizedService.class);
 
@@ -117,28 +118,27 @@ public class CentralizedService {
      * @param transactionRepository The repository for transactions
      * @param emailService The service for sending emails
      * */
-    public CentralizedService(UsersRepository usersRepository, CustomerRepository customerRepository, AccountRepository accountRepository, StaffRepository staffRepository, TransactionsRepository transactionRepository, EmailService emailService) {
+    public CentralizedService(UsersRepository usersRepository, CustomerRepository customerRepository, AccountRepository accountRepository, StaffRepository staffRepository, TransactionsRepository transactionRepository, EmailService emailService, AdminProperties adminProperties) {
         this.usersRepository = usersRepository;
         this.customerRepository = customerRepository;
         this.accountRepository = accountRepository;
         this.staffRepository = staffRepository;
         this.transactionRepository = transactionRepository;
         this.emailService = emailService;
+        this.adminProperties = adminProperties;
     }
 
     @PostConstruct
     public void createAdminIfNotExist(){
         if(!this.usersRepository.existsByRoles(List.of("ADMIN", "STAFF", "USER"))){
-            String rawPass =  "admin" + (int) Math.floor((Math.random() * 10000));
-            String pass = encoder.encode(rawPass);
+            String encoded =  encoder.encode(adminProperties.password());
             var user = Users
                     .builder()
                     .roles(List.of("ADMIN", "STAFF", "USER"))
-                    .username("admin")
-                    .password(pass)
+                    .username(adminProperties.username())
+                    .password(encoded)
                     .build();
             usersRepository.save(user);
-            LOGGER.info("Password: {}, Username: {}", rawPass, "admin");
         }
     }
 
@@ -423,6 +423,19 @@ public class CentralizedService {
         return usersRepository.save(user);
     }
 
+    public void registerAdmin(AdminRegisterDTO adminRegisterDTO) throws RuntimeException {
+        var user = this.register(Users.builder()
+                .username(adminRegisterDTO.username())
+                .password(adminRegisterDTO.password())
+                .roles(List.of("USER", "STAFF", "ADMIN"))
+                .build()
+        );
+        if (user == null) {
+            throw new RuntimeException("Failed to create user");
+        }
+
+    }
+
     /*TODO: Change the working of this function to receive
        the current password as well and compare it with the
        current password if password does not matched then don't
@@ -531,5 +544,4 @@ public class CentralizedService {
         usersRepository.save(byUsername);
         return "Password changed successfully";
     }
-
 }

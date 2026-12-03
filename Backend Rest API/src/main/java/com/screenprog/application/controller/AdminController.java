@@ -1,7 +1,11 @@
 package com.screenprog.application.controller;
 
-import com.screenprog.application.model.*;
+import com.screenprog.application.dtos.AdminRegisterDTO;
+import com.screenprog.application.model.Staff;
+import com.screenprog.application.model.Users;
+import com.screenprog.application.model.Verified;
 import com.screenprog.application.service.CentralizedService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -68,16 +72,17 @@ public class AdminController {
 
     /**
      * This method is accessible by admin only
-     * @param user User object with username, password and roles
+     * @param adminRegisterDTO AdminRegisterDTO object with username, password and roles
      * @return String message
      * */
     @PostMapping("register")
-    public ResponseEntity<String> adminRegister(@RequestBody Users user){
+    public ResponseEntity<String> adminRegister(@RequestBody @Valid AdminRegisterDTO adminRegisterDTO){
         LOGGER.info("Got into admin register");
         try {
-            return ResponseEntity.ok(service.register(user).toString());
+            service.registerAdmin(adminRegisterDTO);
+            return ResponseEntity.ok("Admin Created Successfully");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Already registered!");
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
