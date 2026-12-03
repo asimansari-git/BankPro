@@ -8,7 +8,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
@@ -43,7 +43,7 @@ public class Transaction {
 
     @CreatedDate
     @Column(updatable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
-    private LocalDateTime transactionDate;
+    private Instant transactionDate;
     private String description; //= "Deposited by - 12389778";
 
 }

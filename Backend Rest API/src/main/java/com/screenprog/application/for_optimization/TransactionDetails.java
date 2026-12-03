@@ -1,7 +1,7 @@
 package com.screenprog.application.for_optimization;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
-public record TransactionDetails(Long transactionId, BigDecimal amount, BigDecimal balanceLeft, LocalDateTime transactionDate, String description) {
+public record TransactionDetails(Long transactionId, BigDecimal amount, BigDecimal balanceLeft, Instant transactionDate, String description) {
 }

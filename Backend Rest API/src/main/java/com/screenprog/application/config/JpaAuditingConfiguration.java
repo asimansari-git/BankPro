@@ -8,8 +8,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.Instant;
 import java.util.Optional;
 
 @Configuration
@@ -26,7 +25,7 @@ public class JpaAuditingConfiguration {
 
     @Bean
     public DateTimeProvider dateTimeProvider() {
-        return () -> Optional.of(LocalDateTime.now(ZoneId.of("UTC")));
+        return () -> Optional.of(Instant.now());
     }
 
 }

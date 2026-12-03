@@ -201,7 +201,7 @@ public class CentralizedService {
     public List<AccountDetails> getAllAccounts() {
         return accountRepository.findAccountDetailsForFrontend()
                 .stream().map(t -> new AccountDetails(t.get(0, Long.class), t.get(1, BigDecimal.class),
-                        t.get(2, Status.class), t.get(3, LocalDateTime.class)))
+                        t.get(2, Status.class), t.get(3, Instant.class)))
                 .toList();
     }
 
@@ -580,7 +580,7 @@ public class CentralizedService {
                         t.get(0, Long.class),
                         t.get(1, BigDecimal.class),
                         t.get(2, BigDecimal.class),
-                        t.get(3, LocalDateTime.class),
+                        t.get(3, Instant.class),
                         t.get(4, String.class)))
                 .toList();
     }

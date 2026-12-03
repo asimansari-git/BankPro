@@ -13,7 +13,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 
@@ -52,13 +52,13 @@ public class Account {
             updatable = false,
             columnDefinition = "TIMESTAMP WITH TIME ZONE"
     )
-    private LocalDateTime openDate;
+    private Instant openDate;
 
     @LastModifiedDate
     @Column(
             columnDefinition = "TIMESTAMP WITH TIME ZONE"
     )
-    private LocalDateTime lastUpdateAt;
+    private Instant lastUpdateAt;
 
 
     @Column(columnDefinition = "VARCHAR(10)")

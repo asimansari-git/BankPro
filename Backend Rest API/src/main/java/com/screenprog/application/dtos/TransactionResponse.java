@@ -3,13 +3,13 @@ package com.screenprog.application.dtos;
 import com.screenprog.application.model.Transaction;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record TransactionResponse(
         Long transactionId,
         BigDecimal amount,
         BigDecimal balanceLeft,
-        LocalDateTime transactionDate,
+        Instant transactionDate,
         String description
 ) {
     public static TransactionResponse from(Transaction tx) {

@@ -11,8 +11,8 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,13 +82,13 @@ public class Customer {
             updatable = false,
             columnDefinition = "TIMESTAMP WITH TIME ZONE"
     )
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @LastModifiedDate
     @Column(
             columnDefinition = "TIMESTAMP WITH TIME ZONE"
     )
-    private LocalDateTime lastModifiedAt;
+    private Instant lastModifiedAt;
     @Column(columnDefinition = "BYTEA")
     private byte[] image;
 
