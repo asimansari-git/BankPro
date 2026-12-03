@@ -56,6 +56,9 @@ public class UserService {
                                 MultipartFile verificationId,
                                 MultipartFile signatureImage) {
         LOGGER.info("Inside service");
+        if (customerRepository.existsByEmail(applicationDTO.email())) {
+            throw new IllegalStateException("Email already registered");
+        }
         Application apply = applicationDTO.toApplication();
         try {
             apply.setImage(image.getBytes());
