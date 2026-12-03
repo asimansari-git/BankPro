@@ -37,10 +37,12 @@ public class SecurityConfig {
                         .frameOptions(frame -> frame.deny())
                         .contentTypeOptions(Customizer.withDefaults()))
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/user/register",
+                        .requestMatchers("/actuator/health/**", "/user/register",
                                 "/admin/login", "/user/email", "/user/verify-email",
                                 "/user/forgot-pass-email", "/user/forgot-pass-change")
                         .permitAll()
+                        .requestMatchers("/actuator/**")
+                        .hasRole("ADMIN")
                         .requestMatchers("/admin/**")
                         .hasRole("ADMIN")
                         .requestMatchers("/staff/**")
