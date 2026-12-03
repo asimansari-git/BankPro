@@ -78,6 +78,9 @@ public class UserController {
             @RequestParam("image") MultipartFile image,
             @RequestParam("card") MultipartFile card) throws java.io.IOException {
         LOGGER.info("Inside method");
+        validateImageUpload(signature, "signature");
+        validateImageUpload(image, "image");
+        validateImageUpload(card, "card");
         if (!otpService.consumeVerifiedEmail(applicationDTO.email())) {
             throw new IllegalArgumentException("Email not verified or verification expired");
         }
@@ -85,6 +88,19 @@ public class UserController {
         Map<String, String> response = new HashMap<>();
         response.put("message", s);
         return ResponseEntity.ok(response);
+    }
+
+    private void validateImageUpload(MultipartFile file, String fieldName) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Missing required file: " + fieldName);
+        }
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("File too large (max 5MB): " + fieldName);
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || (!contentType.equalsIgnoreCase("image/png") && !contentType.equalsIgnoreCase("image/jpeg"))) {
+            throw new IllegalArgumentException("Invalid file type for " + fieldName + " (only PNG/JPEG allowed)");
+        }
     }
 
     @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #id)")
