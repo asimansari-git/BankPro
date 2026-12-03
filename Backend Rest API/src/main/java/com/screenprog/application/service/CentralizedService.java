@@ -534,7 +534,12 @@ public class CentralizedService {
     public List<TransactionDetails> getAllTransactions() {
         return transactionRepository.findTransactionsForFrontEnd()
                 .stream()
-                .map(t -> new TransactionDetails(t.get(0, Long.class), t.get(1, Double.class), t.get(2, Double.class), t.get(3, LocalDateTime.class), t.get(4, String.class)))
+                .map(t -> new TransactionDetails(
+                        t.get(0, Long.class),
+                        t.get(1, BigDecimal.class),
+                        t.get(2, BigDecimal.class),
+                        t.get(3, LocalDateTime.class),
+                        t.get(4, String.class)))
                 .toList();
     }
 
