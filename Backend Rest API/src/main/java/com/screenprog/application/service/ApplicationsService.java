@@ -10,6 +10,8 @@ import com.screenprog.application.repo.ApplicationsRepository;
 import com.screenprog.application.repo.CustomerRepository;
 import com.screenprog.application.repo.UsersRepository;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -77,26 +79,23 @@ public class ApplicationsService {
 
     private final EmailService emailService;
     private final ApplicationsRepository applicationsRepository;
-    private final CustomerRepository customerRepository;
-    private final UsersRepository usersRepository;
+    private final UserService userService;
+    private final Logger LOGGER = LoggerFactory.getLogger(ApplicationsService.class);
 
 
     /**
      * Constructor for ApplicationsService
      * @param emailService EmailService
      * @param applicationsRepository ApplicationsRepository
-     * @param customerRepository CustomerRepository
-     * @param usersRepository UsersRepository
      * @see EmailService
      * @see ApplicationsRepository
      * @see CustomerRepository
      * @see UsersRepository
      * */
-    public ApplicationsService(EmailService emailService, ApplicationsRepository applicationsRepository, CustomerRepository customerRepository, UsersRepository usersRepository) {
+    public ApplicationsService(EmailService emailService, ApplicationsRepository applicationsRepository, UserService userService) {
         this.emailService = emailService;
         this.applicationsRepository = applicationsRepository;
-        this.customerRepository = customerRepository;
-        this.usersRepository = usersRepository;
+        this.userService = userService;
     }
 
     /**
@@ -132,49 +131,24 @@ public class ApplicationsService {
                 .forEach(emailService::sendEmail);
 
         List<Application> savedApplications = applicationsRepository.saveAll(applications);
-        List<Application> verifiedApplications = savedApplications.stream().filter(application -> application.getStatus().equals(ApplicationStatus.VERIFIED))
+        List<Application> verifiedApplications = savedApplications.stream()
+                .filter(application -> application.getStatus().equals(ApplicationStatus.VERIFIED))
                 .toList();
         ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
         for (Application value : verifiedApplications) {
-            executorService.submit(() -> {
-                var customerDTO = value.toCustomerDTO();
-                Customer customer = registerCustomer(customerDTO, value.getImage());
-                emailService.sendEmail(customer.toApplicationVerifiedEmail());
-            });
+                executorService.submit(() -> {
+                    try {
+                        var customerDTO = value.toCustomerDTO();
+                        Customer customer = userService.registerCustomer(customerDTO, value.getImage());
+                        emailService.sendEmail(customer.toApplicationVerifiedEmail());
+                    } catch (Exception e) {
+                        LOGGER.error(e.getMessage());
+                    }
+                });
         }
         executorService.shutdown();
         return savedApplications;
 
     }
 
-    /**
-     * This method is used to save the customer credentials after verifying the application.
-     * It takes the customerDTO and the image of the customer then it creates a customer object
-     * and saves it in the database, then it creates the user credentials and saves them in the
-     * database by calling the saveCredentials method.
-     * @param customerDTO CustomerDTO object containing the customer details
-     * @param image the image of the customer in bytes
-     * @return the saved Customer object
-     * @see CustomerDTO
-     * @see Customer
-     * @see Users
-     */
-    @Transactional
-    public Customer registerCustomer(CustomerDTO customerDTO, byte[] image) {
-        Customer customer = customerDTO.toCustomer();
-        customer.setImage(image);
-        Customer saved = customerRepository.save(customer);
-        saveCredentials(saved.toUser());
-        return saved;
-    }
-
-    /**
-     * This method is used to save the credentials of the customer in the database.
-     * It takes the user object and saves it in the database.
-     * @param user the user object containing the credentials of the customer
-     * @see Users
-     */
-    private void saveCredentials(Users user) {
-        usersRepository.save(user);
-    }
 }

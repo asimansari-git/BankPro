@@ -1,9 +1,6 @@
 package com.screenprog.application.service;
 
-import com.screenprog.application.dtos.AccountDTO;
-import com.screenprog.application.dtos.ApplicationDTO;
-import com.screenprog.application.dtos.TransferDTO;
-import com.screenprog.application.dtos.WithdrawDTO;
+import com.screenprog.application.dtos.*;
 import com.screenprog.application.email_service.EmailService;
 import com.screenprog.application.model.*;
 import com.screenprog.application.repo.*;
@@ -38,9 +35,10 @@ public class UserService {
     private final DebitCardRepository debitCardRepository;
     private final TransactionsRepository transactionsRepository;
     private final CentralizedService centralizedService;
+    private final UsersRepository usersRepository;
     private final Logger LOGGER = LoggerFactory.getLogger(UserService.class);
 
-    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService) {
+    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, UsersRepository usersRepository) {
         this.applicationsRepository = applicationsRepository;
         this.accountRepository = accountRepository;
         this.emailService = emailService;
@@ -48,6 +46,7 @@ public class UserService {
         this.debitCardRepository = debitCardRepository;
         this.transactionsRepository = transactionsRepository;
         this.centralizedService = centralizedService;
+        this.usersRepository = usersRepository;
     }
 
 
@@ -250,4 +249,26 @@ public class UserService {
             throw new IllegalArgumentException("Use a different email ID!\n" + email + " already exist.");
         return emailService.sendOTP(email);
     }
+
+    /**
+     * This method is used to save the customer credentials after verifying the application.
+     * It takes the customerDTO and the image of the customer then it creates a customer object
+     * and saves it in the database, then it creates the user credentials and saves them in the
+     * database by calling the saveCredentials method.
+     * @param customerDTO CustomerDTO object containing the customer details
+     * @param image the image of the customer in bytes
+     * @return the saved Customer object
+     * @see CustomerDTO
+     * @see Customer
+     * @see Users
+     */
+    @Transactional
+    public Customer registerCustomer(CustomerDTO customerDTO, byte[] image) {
+        Customer customer = customerDTO.toCustomer();
+        customer.setImage(image);
+        Customer saved = customerRepository.save(customer);
+        usersRepository.save(saved.toUser());
+        return saved;
+    }
+
 }
