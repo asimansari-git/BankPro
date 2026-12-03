@@ -1,7 +1,7 @@
 package com.screenprog.application.service;
 
 import com.screenprog.application.dtos.*;
-import com.screenprog.application.email_service.EmailService;
+import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.model.*;
 import com.screenprog.application.repo.*;
 import jakarta.transaction.Transactional;

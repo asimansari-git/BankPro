@@ -2,7 +2,7 @@ package com.screenprog.application.service;
 
 import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
 import com.screenprog.application.dtos.CustomerDTO;
-import com.screenprog.application.email_service.EmailService;
+import com.screenprog.application.notification.EmailService;
 import com.screenprog.application.model.Application;
 import com.screenprog.application.model.ApplicationStatus;
 import com.screenprog.application.model.Customer;

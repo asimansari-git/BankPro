@@ -1,7 +1,7 @@
 package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.*;
-import com.screenprog.application.email_service.OtpService;
+import com.screenprog.application.notification.OtpService;
 import com.screenprog.application.model.*;
 import com.screenprog.application.shared.RateLimiterService;
 import com.screenprog.application.service.CentralizedService;

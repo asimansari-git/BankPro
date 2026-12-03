@@ -2,7 +2,8 @@ package com.screenprog.application.service;
 
 import com.screenprog.application.config.AdminProperties;
 import com.screenprog.application.dtos.*;
-import com.screenprog.application.email_service.EmailService;
+import com.screenprog.application.notification.EmailService;
+import com.screenprog.application.notification.OtpService;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.for_optimization.CustomerDetails;
 import com.screenprog.application.for_optimization.TransactionDetails;
@@ -588,7 +589,7 @@ public class CentralizedService {
     /*TODO: Test this method*/
     public String verifyEmailForPassWord(String email) {
         if(customerRepository.existsByEmail(email) || staffRepository.existsByEmail(email)){
-            return emailService.sendOTP(email, com.screenprog.application.email_service.OtpService.OtpPurpose.PASSWORD_RESET);
+            return emailService.sendOTP(email, OtpService.OtpPurpose.PASSWORD_RESET);
         }
         return null;
     }

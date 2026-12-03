@@ -1,6 +1,6 @@
-package com.screenprog.application.email_service;
+package com.screenprog.application.notification;
 
-import com.screenprog.application.repo.CustomerRepository;
+import com.screenprog.application.notification.dto.EmailDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,8 +22,6 @@ public class EmailService {
     private JavaMailSender mailSender;
     @Autowired
     private OtpService otpService;
-    @Autowired
-    private CustomerRepository customerRepository;
 
     public void sendEmail(EmailDTO emailDTO) {
         SimpleMailMessage message = new SimpleMailMessage();

@@ -1,8 +1,8 @@
-package com.screenprog.application.email_service;
+package com.screenprog.application.notification;
 
 import java.time.Instant;
 
-public record OtpEntry(
+record OtpEntry(
         String otp, Instant expiresAt, int attempts
 ) {
 }

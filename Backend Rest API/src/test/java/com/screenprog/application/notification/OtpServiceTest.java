@@ -1,4 +1,4 @@
-package com.screenprog.application.email_service;
+package com.screenprog.application.notification;
 
 import org.junit.jupiter.api.Test;
 
