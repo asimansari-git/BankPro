@@ -27,4 +27,8 @@ public class Users{
     @Builder.Default
     private long tokenVersion = 0L;
 
+    public Users(Long id, String username, String password, List<String> roles) {
+        this(id, username, password, roles, 0L);
+    }
+
 }
