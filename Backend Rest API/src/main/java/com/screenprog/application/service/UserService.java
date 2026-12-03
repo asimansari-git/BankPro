@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,8 +25,6 @@ import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import static com.screenprog.application.security.BCryptEncryption.encoder;
-
 @Service
 public class UserService {
 
@@ -37,9 +36,10 @@ public class UserService {
     private final TransactionsRepository transactionsRepository;
     private final CentralizedService centralizedService;
     private final UsersRepository usersRepository;
+    private final PasswordEncoder encoder;
     private final Logger LOGGER = LoggerFactory.getLogger(UserService.class);
 
-    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, UsersRepository usersRepository) {
+    public UserService(ApplicationsRepository applicationsRepository, AccountRepository accountRepository, EmailService emailService, CustomerRepository customerRepository, DebitCardRepository debitCardRepository, TransactionsRepository transactionsRepository, CentralizedService centralizedService, UsersRepository usersRepository, PasswordEncoder encoder) {
         this.applicationsRepository = applicationsRepository;
         this.accountRepository = accountRepository;
         this.emailService = emailService;
@@ -48,6 +48,7 @@ public class UserService {
         this.transactionsRepository = transactionsRepository;
         this.centralizedService = centralizedService;
         this.usersRepository = usersRepository;
+        this.encoder = encoder;
     }
 
 
@@ -61,7 +62,7 @@ public class UserService {
         if (customerRepository.existsByEmail(applicationDTO.email())) {
             throw new IllegalStateException("Email already registered");
         }
-        Application apply = applicationDTO.toApplication();
+        Application apply = applicationDTO.toApplication(encoder);
         try {
             apply.setImage(image.getBytes());
             LOGGER.info("image is converted");

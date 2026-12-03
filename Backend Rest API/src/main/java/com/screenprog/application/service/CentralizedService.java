@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -28,8 +29,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-import static com.screenprog.application.security.BCryptEncryption.encoder;
 
 /**
  * Service class responsible for managing user, customer, account, staff, and transaction-related operations.
@@ -106,6 +105,7 @@ public class CentralizedService {
     final private TransactionsRepository transactionRepository;
     final private EmailService emailService;
     final private AdminProperties adminProperties;
+    final private PasswordEncoder encoder;
 
     private final Logger LOGGER = LoggerFactory.getLogger(CentralizedService.class);
 
@@ -118,7 +118,7 @@ public class CentralizedService {
      * @param transactionRepository The repository for transactions
      * @param emailService The service for sending emails
      * */
-    public CentralizedService(UsersRepository usersRepository, CustomerRepository customerRepository, AccountRepository accountRepository, StaffRepository staffRepository, TransactionsRepository transactionRepository, EmailService emailService, AdminProperties adminProperties) {
+    public CentralizedService(UsersRepository usersRepository, CustomerRepository customerRepository, AccountRepository accountRepository, StaffRepository staffRepository, TransactionsRepository transactionRepository, EmailService emailService, AdminProperties adminProperties, PasswordEncoder encoder) {
         this.usersRepository = usersRepository;
         this.customerRepository = customerRepository;
         this.accountRepository = accountRepository;
@@ -126,11 +126,12 @@ public class CentralizedService {
         this.transactionRepository = transactionRepository;
         this.emailService = emailService;
         this.adminProperties = adminProperties;
+        this.encoder = encoder;
     }
 
     @PostConstruct
     public void createAdminIfNotExist(){
-        if(!this.usersRepository.existsByRoles(List.of("ADMIN", "STAFF", "USER"))){
+        if(!this.usersRepository.existsByUsername(adminProperties.username())){
             String encoded =  encoder.encode(adminProperties.password());
             var user = Users
                     .builder()

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,10 +36,11 @@ class UserServiceTest {
     @Mock
     private CentralizedService centralizedService;
 
+    @Spy
+    private PasswordEncoder encoder = new BCryptPasswordEncoder(12);
+
     @InjectMocks
     private UserService userService;
-
-    private final PasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
     @Test
     void transferAmount_ShouldFail_WhenPinIncorrect_WithoutLocking() {

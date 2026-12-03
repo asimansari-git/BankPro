@@ -8,10 +8,9 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
-
-import static com.screenprog.application.security.BCryptEncryption.encoder;
 
 public record ApplicationDTO(
         @NotBlank String firstName,
@@ -26,7 +25,7 @@ public record ApplicationDTO(
 
 
     /*Converting this DTO into Application object to work store it into database*/
-    public Application toApplication() {
-       return new Application(null,firstName(), lastName(), email(), phone(), gender(), LocalDate.parse(dob()), address(), encoder.encode(password()), null, null, null, ApplicationStatus.PENDING);
+    public Application toApplication(PasswordEncoder passwordEncoder) {
+       return new Application(null,firstName(), lastName(), email(), phone(), gender(), LocalDate.parse(dob()), address(), passwordEncoder.encode(password()), null, null, null, ApplicationStatus.PENDING);
     }
 }
