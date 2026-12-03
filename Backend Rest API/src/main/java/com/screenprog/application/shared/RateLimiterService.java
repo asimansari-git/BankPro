@@ -1,4 +1,4 @@
-package com.screenprog.application.security;
+package com.screenprog.application.shared;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

@@ -8,7 +8,6 @@ import com.screenprog.application.for_optimization.CustomerDetails;
 import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
 import com.screenprog.application.repo.*;
-import com.screenprog.application.security.BCryptEncryption;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;

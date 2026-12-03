@@ -7,7 +7,7 @@ import com.screenprog.application.dtos.StaffResponse;
 import com.screenprog.application.model.Staff;
 import com.screenprog.application.model.Users;
 import com.screenprog.application.model.Verified;
-import com.screenprog.application.security.RateLimiterService;
+import com.screenprog.application.shared.RateLimiterService;
 import com.screenprog.application.service.CentralizedService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;

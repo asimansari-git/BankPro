@@ -3,7 +3,7 @@ package com.screenprog.application.controller;
 import com.screenprog.application.dtos.*;
 import com.screenprog.application.email_service.OtpService;
 import com.screenprog.application.model.*;
-import com.screenprog.application.security.RateLimiterService;
+import com.screenprog.application.shared.RateLimiterService;
 import com.screenprog.application.service.CentralizedService;
 import com.screenprog.application.service.UserService;
 import jakarta.validation.Valid;
