@@ -244,8 +244,7 @@ public class UserService {
     }
 
     public Optional<Customer> getCustomer(Long id) {
-       return customerRepository.findById(id);
-
+       return customerRepository.findWithAccountsByCustomerID(id);
     }
 
     public String email(String email) throws IllegalArgumentException{
