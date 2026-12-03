@@ -1,17 +1,13 @@
 package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.*;
-import com.screenprog.application.email_service.EmailService;
 import com.screenprog.application.email_service.OtpService;
 import com.screenprog.application.model.*;
 import com.screenprog.application.service.CentralizedService;
 import com.screenprog.application.service.UserService;
-
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,15 +23,16 @@ import java.util.Map;
 @RequestMapping("/user")
 public class UserController {
 
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private CentralizedService service;
-    @Autowired
-    private EmailService emailService;
-    @Autowired
-    private OtpService otpService;
+    private final UserService userService;
+    private final CentralizedService service;
+    private final OtpService otpService;
     private final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
+
+    public UserController(UserService userService, CentralizedService service, OtpService otpService) {
+        this.userService = userService;
+        this.service = service;
+        this.otpService = otpService;
+    }
 
     @PostMapping("forgot-pass-email")
     public ResponseEntity<String> forgotPassEmail(@RequestBody EmailRequest emailRequest) {
@@ -86,6 +83,9 @@ public class UserController {
             @RequestParam("card") MultipartFile card) {
         LOGGER.info("Inside method");
         try {
+            if (!otpService.consumeVerifiedEmail(applicationDTO.email())) {
+                throw new RuntimeException();
+            }
             String s = userService.applyCustomer(applicationDTO, image, card, signature);
             Map<String, String> response = new HashMap<>();
             response.put("message", s);
@@ -106,6 +106,7 @@ public class UserController {
 
     /* TODO: Test this end point :o DONE */
     /* TODO: This endpoint is working well */
+    @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #accountDTO.customerId())")
     @PostMapping("open-account")
     public ResponseEntity<Account> openAccount(@RequestBody AccountDTO accountDTO) {
         LOGGER.info("In openAccount");
@@ -133,6 +134,7 @@ public class UserController {
     }
 
     /* TODO: This end-point might get suspension */
+    @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PostMapping("deposit")
     public ResponseEntity<String> deposit(@RequestBody @Valid WithdrawDTO withdrawDTO) {
         try {

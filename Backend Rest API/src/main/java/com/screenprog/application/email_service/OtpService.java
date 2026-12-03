@@ -3,44 +3,48 @@ package com.screenprog.application.email_service;
 
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
-import java.util.concurrent.Executors;
-import java.util.logging.Logger;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
 public class OtpService {
 
-    private final Map<String, String> otpStore = new HashMap<>();
-    private final Random random = new Random();
+    private final ConcurrentHashMap<String, OtpEntry> otpStore = new ConcurrentHashMap<>();
+    private final SecureRandom random = new SecureRandom();
+    private final ConcurrentHashMap<String, Instant> verifiedEmails = new ConcurrentHashMap<>();
 
     public String generateOtp(String email) {
         String otp = String.format("%06d", random.nextInt(1000000)); // Generate a 6-digit OTP
-        if(otpStore.containsKey(email))
-            return null;
-        otpStore.put(email, otp);
-        Executors.newVirtualThreadPerTaskExecutor().submit(() -> otpRemover(email));
-        System.out.println(email + " : " + otpStore.get(email));
+        Instant expireAt = Instant.now().plusSeconds(5*60);
+        OtpEntry existingEntry = otpStore.get(email);
+        if (existingEntry != null && Instant.now().isBefore(existingEntry.expiresAt())) return null;
+        otpStore.put(email, new OtpEntry(otp, expireAt, 0));
         return otp;
     }
 
     public boolean verifyOtp(String email, String otp) {
-        boolean equals = otp.equals(otpStore.get(email));
-        System.out.println(email + " : " + (equals? "OTP succeed" : "OTP failed" ));
-        return equals;
+        if (email == null || otp == null) return false;
+
+        AtomicBoolean matched = new AtomicBoolean(false);
+        otpStore.compute(email, (key, existing) -> {
+           if(existing == null || existing.attempts() >= 5 || Instant.now().isAfter(existing.expiresAt())) return null;
+           if(existing.otp().equals(otp)) {
+               matched.set(true);
+               verifiedEmails.put(email, Instant.now().plusSeconds(60 * 5 ));
+               return null;
+           }
+           int nextAttempts = existing.attempts() + 1;
+           return nextAttempts >= 5 ? null : new OtpEntry(existing.otp(), existing.expiresAt(), nextAttempts);
+        });
+        return matched.get();
     }
 
-    private void otpRemover(String email) {
-        try {
-            Thread.sleep(1000 * 60 * 5); //after five minutes otp will be removed: if not used
-            clearOtp(email);
-        } catch (InterruptedException e) {
-            System.out.println("Time interrupted");
-        }
-
+    public boolean consumeVerifiedEmail(String email) {
+        Instant validUntil = verifiedEmails.remove(email);
+        return validUntil != null && Instant.now().isBefore(validUntil);
     }
-
     public String clearOtp(String email) {
         otpStore.remove(email);
         return email;
