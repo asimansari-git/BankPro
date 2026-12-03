@@ -3,7 +3,7 @@ package com.screenprog.application;
 import com.screenprog.application.account.AccountType;
 import com.screenprog.application.account.Status;
 import com.screenprog.application.account.dto.AccountDTO;
-import com.screenprog.application.dtos.TransferDTO;
+import com.screenprog.application.transaction.dto.TransferDTO;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;

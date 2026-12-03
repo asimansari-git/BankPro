@@ -1,4 +1,4 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.transaction.dto;
 
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;

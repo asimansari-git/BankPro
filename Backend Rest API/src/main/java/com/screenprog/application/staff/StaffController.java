@@ -24,7 +24,7 @@ import java.net.URI;
 /**
  * Exposes admin-only staff management endpoints under {@code /admin}.
  */
-@RestController("staffFeatureController")
+@RestController
 @RequestMapping("/admin")
 public class StaffController {
 

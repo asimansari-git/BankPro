@@ -1,4 +1,4 @@
-package com.screenprog.application.for_optimization;
+package com.screenprog.application.transaction.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;

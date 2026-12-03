@@ -1,6 +1,6 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.transaction.dto;
 
-import com.screenprog.application.model.Transaction;
+import com.screenprog.application.transaction.Transaction;
 
 import java.math.BigDecimal;
 import java.time.Instant;

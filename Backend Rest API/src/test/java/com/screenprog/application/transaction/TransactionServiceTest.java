@@ -1,12 +1,12 @@
-package com.screenprog.application.service;
+package com.screenprog.application.transaction;
 
 import com.screenprog.application.account.Account;
 import com.screenprog.application.account.AccountRepository;
+import com.screenprog.application.account.AccountService;
 import com.screenprog.application.account.DebitCard;
 import com.screenprog.application.account.Status;
-import com.screenprog.application.dtos.TransferDTO;
-import com.screenprog.application.dtos.WithdrawDTO;
-import com.screenprog.application.repo.TransactionsRepository;
+import com.screenprog.application.transaction.dto.TransferDTO;
+import com.screenprog.application.transaction.dto.WithdrawDTO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -25,7 +25,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class UserServiceTest {
+class TransactionServiceTest {
 
     @Mock
     private AccountRepository accountRepository;
@@ -34,13 +34,13 @@ class UserServiceTest {
     private TransactionsRepository transactionsRepository;
 
     @Mock
-    private CentralizedService centralizedService;
+    private AccountService accountService;
 
     @Spy
     private PasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
     @InjectMocks
-    private UserService userService;
+    private TransactionService transactionService;
 
     @Test
     void transferAmount_ShouldFail_WhenPinIncorrect_WithoutLocking() {
@@ -52,7 +52,7 @@ class UserServiceTest {
 
         TransferDTO transferDTO = new TransferDTO(senderId, receiverId, new BigDecimal("50.00"), "9999");
 
-        String result = userService.transferAmount(transferDTO);
+        String result = transactionService.transferAmount(transferDTO);
 
         assertEquals("Incorrect pin - Transaction failed!", result);
         verify(accountRepository, never()).findByAccountNumberWithLock(any());
@@ -85,7 +85,7 @@ class UserServiceTest {
 
         TransferDTO transferDTO = new TransferDTO(senderId, receiverId, new BigDecimal("60.0000"), pin);
 
-        String result = userService.transferAmount(transferDTO);
+        String result = transactionService.transferAmount(transferDTO);
 
         assertEquals("Insufficient balance", result);
         verify(transactionsRepository, never()).saveAll(any());
@@ -117,7 +117,7 @@ class UserServiceTest {
 
         TransferDTO transferDTO = new TransferDTO(senderId, receiverId, new BigDecimal("100.0000"), pin);
 
-        String result = userService.transferAmount(transferDTO);
+        String result = transactionService.transferAmount(transferDTO);
 
         assertEquals("Transaction Successful", result);
         assertEquals(new BigDecimal("400.0000"), sender.getBalance());
@@ -132,7 +132,7 @@ class UserServiceTest {
 
         WithdrawDTO dto = new WithdrawDTO(accountId, new BigDecimal("50.00"), "0000");
 
-        assertThrows(IllegalArgumentException.class, () -> userService.withdraw(dto));
+        assertThrows(IllegalArgumentException.class, () -> transactionService.withdraw(dto));
         verify(accountRepository, never()).findByAccountNumberWithLock(any());
     }
 }

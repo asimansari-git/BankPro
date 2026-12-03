@@ -1,4 +1,4 @@
-package com.screenprog.application.model;
+package com.screenprog.application.transaction;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.screenprog.application.account.Account;
