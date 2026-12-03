@@ -151,20 +151,24 @@ public class JsonWebTokenService {
      */
     public boolean validateToken(String token, UserDetails userDetails) {
         try {
-            Claims claims = extractAllClaims(token);
-            String username = claims.getSubject();
-            Date expiration = claims.getExpiration();
-            if (username == null || !username.equals(userDetails.getUsername()) || expiration == null || !expiration.after(new Date())) {
-                return false;
-            }
-            if (userDetails instanceof com.screenprog.application.model.UserPrincipal principal) {
-                Number tv = claims.get("tv", Number.class);
-                return tv != null && tv.longValue() == principal.getTokenVersion();
-            }
-            return true;
+            return validateClaims(extractAllClaims(token), userDetails);
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
+    }
+
+    public boolean validateClaims(Claims claims, UserDetails userDetails) {
+        if (claims == null || userDetails == null) return false;
+        String username = claims.getSubject();
+        Date expiration = claims.getExpiration();
+        if (username == null || !username.equals(userDetails.getUsername()) || expiration == null || !expiration.after(new Date())) {
+            return false;
+        }
+        if (userDetails instanceof com.screenprog.application.model.UserPrincipal principal) {
+            Number tv = claims.get("tv", Number.class);
+            return tv != null && tv.longValue() == principal.getTokenVersion();
+        }
+        return true;
     }
     
 }
