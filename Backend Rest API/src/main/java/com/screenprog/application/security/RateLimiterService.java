@@ -1,6 +1,8 @@
 package com.screenprog.application.security;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -34,7 +36,7 @@ public class RateLimiterService {
             return new Window(existing.count() + 1, existing.resetAt());
         });
         if (!allowed.get()) {
-            throw new IllegalStateException("Too many requests. Please try again later.");
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Please try again later.");
         }
     }
 

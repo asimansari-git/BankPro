@@ -5,6 +5,8 @@ import com.screenprog.application.model.UserPrincipal;
 import com.screenprog.application.model.Users;
 import com.screenprog.application.service.JsonWebTokenService;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -23,7 +25,9 @@ class RateLimiterAndJwtRevocationTest {
         for (int i = 0; i < 5; i++) {
             assertDoesNotThrow(() -> limiter.checkLimit(key, 5, Duration.ofMinutes(15)));
         }
-        assertThrows(IllegalStateException.class, () -> limiter.checkLimit(key, 5, Duration.ofMinutes(15)));
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> limiter.checkLimit(key, 5, Duration.ofMinutes(15)));
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, ex.getStatusCode());
 
         limiter.reset(key);
         assertDoesNotThrow(() -> limiter.checkLimit(key, 5, Duration.ofMinutes(15)));
