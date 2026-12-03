@@ -17,11 +17,17 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<String> userRoles = user.getRoles();
+        if (userRoles == null) return List.of();
         List<SimpleGrantedAuthority> roles = new ArrayList<>();
-        for(String role : user.getRoles())
+        for(String role : userRoles)
             roles.add(new SimpleGrantedAuthority("ROLE_"+role));
 
         return roles;
+    }
+
+    public long getTokenVersion() {
+        return user.getTokenVersion();
     }
 
     @Override

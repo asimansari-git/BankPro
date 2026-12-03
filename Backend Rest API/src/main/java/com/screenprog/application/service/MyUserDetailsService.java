@@ -18,7 +18,6 @@ public class MyUserDetailsService implements UserDetailsService {
         Users user = usersRepo.findByUsername(username);
 
         if(user == null){
-            System.out.println("User not found: " + username);
             throw new UsernameNotFoundException("User not found");
         }
 

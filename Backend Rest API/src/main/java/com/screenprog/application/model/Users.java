@@ -24,5 +24,7 @@ public class Users{
     private String password;
     @Builder.Default
     private List<String> roles = List.of();
+    @Builder.Default
+    private long tokenVersion = 0L;
 
 }

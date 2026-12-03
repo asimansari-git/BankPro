@@ -31,7 +31,6 @@ import java.util.function.Function;
  *
  * @see <a href="https://www.baeldung.com/java-json-web-tokens-jjwt">Baeldung: JSON Web Tokens</a>
  * @see <a href="https://www.baeldung.com/java-hmac-sha-256">Baeldung: HmacSHA256</a>
- * @see KeyGenerator
  * @see SecretKey
  * @see Claims
  * @see Jwts
@@ -80,8 +79,12 @@ public class JsonWebTokenService {
      * @return {@link String} the json web token.
      * */
     public String generateToken(String username) {
+        return generateToken(username, 0L);
+    }
 
+    public String generateToken(String username, long tokenVersion) {
         Map<String, Object> claims = new HashMap<>();
+        claims.put("tv", tokenVersion);
         long now = System.currentTimeMillis();
 
         return Jwts.builder()
@@ -145,17 +148,20 @@ public class JsonWebTokenService {
      * @param userDetails the UserDetails against which the token is to be validated
      * @return boolean indicating whether the token is valid or not
      * @see JsonWebTokenService#extractUsername
-     * @see JsonWebTokenService#isTokenExpired
      */
     public boolean validateToken(String token, UserDetails userDetails) {
         try {
             Claims claims = extractAllClaims(token);
             String username = claims.getSubject();
             Date expiration = claims.getExpiration();
-            return username != null 
-            && username.equals(userDetails.getUsername())
-            && expiration != null
-            && expiration.after(new Date());
+            if (username == null || !username.equals(userDetails.getUsername()) || expiration == null || !expiration.after(new Date())) {
+                return false;
+            }
+            if (userDetails instanceof com.screenprog.application.model.UserPrincipal principal) {
+                Number tv = claims.get("tv", Number.class);
+                return tv != null && tv.longValue() == principal.getTokenVersion();
+            }
+            return true;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }

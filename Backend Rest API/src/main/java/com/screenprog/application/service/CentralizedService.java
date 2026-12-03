@@ -483,6 +483,7 @@ public class CentralizedService {
         List<String> roles = userInDB.getRoles() != null ? userInDB.getRoles() : List.of();
         if (roles.contains("ADMIN")) {
             userInDB.setPassword(encodedNewPass);
+            userInDB.setTokenVersion(userInDB.getTokenVersion() + 1);
             return usersRepository.save(userInDB);
         }
         if (roles.contains("STAFF")) {
@@ -492,6 +493,7 @@ public class CentralizedService {
             staff.setPassword(encodedNewPass);
             staffRepository.save(staff);
             userInDB.setPassword(encodedNewPass);
+            userInDB.setTokenVersion(userInDB.getTokenVersion() + 1);
             return usersRepository.save(userInDB);
         }
         if (roles.contains("USER")) {
@@ -501,6 +503,7 @@ public class CentralizedService {
             customer.setPassword(encodedNewPass);
             customerRepository.save(customer);
             userInDB.setPassword(encodedNewPass);
+            userInDB.setTokenVersion(userInDB.getTokenVersion() + 1);
             return usersRepository.save(userInDB);
         }
         return null;
@@ -521,7 +524,12 @@ public class CentralizedService {
     public String verify(Users user) {
         Authentication authentication = authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword()));
-        return (authentication.isAuthenticated())?jwtService.generateToken(user.getUsername()) : null;
+        if (!authentication.isAuthenticated()) return null;
+        long tv = 0L;
+        if (authentication.getPrincipal() instanceof UserPrincipal principal) {
+            tv = principal.getTokenVersion();
+        }
+        return jwtService.generateToken(user.getUsername(), tv);
     }
 
     /**
@@ -575,6 +583,7 @@ public class CentralizedService {
             Users byUsername = usersRepository.findByUsername(customer.getCustomerID().toString());
             if (byUsername != null) {
                 byUsername.setPassword(encoded);
+                byUsername.setTokenVersion(byUsername.getTokenVersion() + 1);
                 usersRepository.save(byUsername);
             }
             customerRepository.save(customer);
@@ -586,6 +595,7 @@ public class CentralizedService {
             Users byUsername = usersRepository.findByUsername(staff.getEmail());
             if (byUsername != null) {
                 byUsername.setPassword(encoded);
+                byUsername.setTokenVersion(byUsername.getTokenVersion() + 1);
                 usersRepository.save(byUsername);
             }
             staffRepository.save(staff);
