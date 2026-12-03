@@ -137,21 +137,15 @@ public class ApplicationsService {
         existingApps.forEach(app -> app.setStatus(statusById.get(app.getId())));
         List<Application> savedApplications = applicationsRepository.saveAll(existingApps);
 
-        ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
         savedApplications.stream()
                 .filter(app -> app.getStatus() == ApplicationStatus.NON_VERIFIED)
                 .map(Application::toApplicationNotVerifiedEmail)
-                .forEach(emailDto -> executorService.submit(() -> {
-                    try {
-                        emailService.sendEmail(emailDto);
-                    } catch (Exception e) {
-                        LOGGER.error("Failed to send rejection email", e);
-                    }
-                }));
+                .forEach(emailService::sendEmailAsync);
 
         List<Application> verifiedApplications = savedApplications.stream()
                 .filter(app -> app.getStatus() == ApplicationStatus.VERIFIED)
                 .toList();
+        ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
         for (Application value : verifiedApplications) {
             executorService.submit(() -> {
                 try {

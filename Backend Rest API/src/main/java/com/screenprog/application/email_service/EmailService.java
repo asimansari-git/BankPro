@@ -33,6 +33,16 @@ public class EmailService {
         mailSender.send(message);
     }
 
+    public void sendEmailAsync(EmailDTO emailDTO) {
+        MAIL_EXECUTOR.submit(() -> {
+            try {
+                sendEmail(emailDTO);
+            } catch (Exception e) {
+                LOGGER.error("Failed to send email to {}", emailDTO.to(), e);
+            }
+        });
+    }
+
     public String sendOTP(String email) {
         return sendOTP(email, OtpService.OtpPurpose.REGISTRATION);
     }

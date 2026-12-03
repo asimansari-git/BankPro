@@ -176,8 +176,9 @@ public class CentralizedService {
         Customer saved = customerRepository.save(customer);
         String encodedPassword = register(saved.toUser()).getPassword();
         saved.setPassword(encodedPassword);
-        emailService.sendEmail(saved.toCustomerEmail());
-        return customerRepository.save(saved);
+        Customer result = customerRepository.save(saved);
+        emailService.sendEmailAsync(result.toCustomerEmail());
+        return result;
     }
 
 

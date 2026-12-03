@@ -75,16 +75,7 @@ public class UserService {
         }
         LOGGER.info("Done, converted");
         applicationsRepository.save(apply);
-        var emailDto = apply.toApplicationReceivedEmailDTO();
-        ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
-        executorService.submit(() -> {
-            try {
-                emailService.sendEmail(emailDto);
-            } catch (Exception e) {
-                LOGGER.error("Failed to send application received email", e);
-            }
-        });
-        executorService.shutdown();
+        emailService.sendEmailAsync(apply.toApplicationReceivedEmailDTO());
         return "Wait for your verification";
 
     }
@@ -117,16 +108,7 @@ public class UserService {
         account.setCard(card);
         Account savedAccount = accountRepository.save(account);
         customer.getAccount().add(savedAccount);
-        var emailDto = customer.toAccountOpenedEmailDTO();
-        ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
-        executorService.submit(() -> {
-            try {
-                emailService.sendEmail(emailDto);
-            } catch (Exception e) {
-                LOGGER.error("Failed to send account opened email", e);
-            }
-        });
-        executorService.shutdown();
+        emailService.sendEmailAsync(customer.toAccountOpenedEmailDTO());
         return savedAccount;
     }
 
