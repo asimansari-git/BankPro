@@ -528,14 +528,16 @@ public class CentralizedService {
      * @return String of path */
     public String getPath(Users user) {
         Users byUsername = usersRepository.findByUsername(user.getUsername());
+        if (byUsername == null || byUsername.getRoles() == null)
+            return "User/Addaccount.html";
         if(byUsername.getRoles().contains("ADMIN"))
             return "Admin/staffCustomer.html";
         if(byUsername.getRoles().contains("STAFF"))
             return "Staff/Staffacces.html";
-        List<Account> account = customerRepository.findById(Long.valueOf(byUsername.getUsername())).get().getAccount();
-        if(account.isEmpty())
-            return "User/Addaccount.html";
-        return "User/Accountdetail.html";
+        return customerRepository.findById(Long.valueOf(byUsername.getUsername()))
+                .filter(c -> c.getAccount() != null && !c.getAccount().isEmpty())
+                .map(c -> "User/Accountdetail.html")
+                .orElse("User/Addaccount.html");
     }
 
     /**

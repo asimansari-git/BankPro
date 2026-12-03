@@ -17,6 +17,7 @@ public class Staff {
     private Long staffId;
     private String firstName;
     private String lastName;
+    @Column(unique = true)
     private String email;
     private String phoneNumber;
     private String address;
@@ -24,7 +25,6 @@ public class Staff {
     private List<String> roles;
 
     public Users toUser() {
-        System.out.println("In toUser()");
         return new Users(null,email, password, roles);
     }
 }

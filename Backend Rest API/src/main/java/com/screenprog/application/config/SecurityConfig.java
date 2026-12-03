@@ -33,8 +33,11 @@ public class SecurityConfig {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.deny())
+                        .contentTypeOptions(Customizer.withDefaults()))
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/admin/hello", "/user/register",
+                        .requestMatchers("/user/register",
                                 "/admin/login", "/user/email", "/user/verify-email",
                                 "/user/forgot-pass-email", "/user/forgot-pass-change")
                         .permitAll()
@@ -45,7 +48,6 @@ public class SecurityConfig {
                         .requestMatchers("/user/**")
                         .hasRole("USER")
                         .anyRequest().authenticated())
-                .httpBasic(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build(); // to build and return an object of DefaultSecurityFilterChain

@@ -141,7 +141,7 @@ public class UserController {
         String s = userService.transferAmount(transferDTO);
         if (s.startsWith("Transaction"))
             return ResponseEntity.ok(s);
-        return ResponseEntity.badRequest().body(s);
+        throw new IllegalArgumentException(s);
     }
 
     /*

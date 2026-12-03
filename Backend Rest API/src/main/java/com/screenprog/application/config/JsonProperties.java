@@ -8,4 +8,4 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public record JsonProperties(
         @NotBlank String secretKey,
-        @Min(6000) int expiryDuration) {}
+        @Min(6000) long expiryDuration) {}

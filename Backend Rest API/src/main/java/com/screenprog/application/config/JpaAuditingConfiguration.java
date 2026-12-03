@@ -13,7 +13,7 @@ import java.time.ZoneId;
 import java.util.Optional;
 
 @Configuration
-@EnableJpaAuditing
+@EnableJpaAuditing(dateTimeProviderRef = "dateTimeProvider")
 public class JpaAuditingConfiguration {
 
     @Bean
