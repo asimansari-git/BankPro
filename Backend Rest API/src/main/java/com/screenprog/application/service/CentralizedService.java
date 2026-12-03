@@ -268,8 +268,8 @@ public class CentralizedService {
         return accountRepository.findAll(pageable);
     }
 
-    public Page<Customer> getAllCustomers(Pageable pageable) {
-        return customerRepository.findAll(pageable);
+    public Page<CustomerDetails> getAllCustomers(Pageable pageable) {
+        return customerRepository.findCustomerDetailsPage(pageable);
     }
 
     public Page<Transaction> getAllTransactions(Pageable pageable) {

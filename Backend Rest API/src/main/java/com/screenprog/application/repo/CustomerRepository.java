@@ -1,8 +1,11 @@
 package com.screenprog.application.repo;
 
+import com.screenprog.application.for_optimization.CustomerDetails;
 import com.screenprog.application.model.Customer;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.Tuple;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -25,6 +28,9 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     @Query("SELECT customerID, firstName, lastName, dob, email FROM Customer")
     List<Tuple> findCustomerDetailsForFrontend();
+
+    @Query("SELECT new com.screenprog.application.for_optimization.CustomerDetails(c.customerID, c.firstName, c.lastName, c.dob, c.email) FROM Customer c")
+    Page<CustomerDetails> findCustomerDetailsPage(Pageable pageable);
 
     Customer findByCustomerID(Long aLong);
 }

@@ -96,8 +96,8 @@ public class StaffController {
     }
 
     @GetMapping("/get-all-customers")
-    public ResponseEntity<Page<CustomerResponse>> getAllCustomers(@PageableDefault(size = 20) Pageable pageable){
-        return ResponseEntity.ok(service.getAllCustomers(pageable).map(CustomerResponse::from));
+    public ResponseEntity<Page<CustomerDetails>> getAllCustomers(@PageableDefault(size = 20) Pageable pageable){
+        return ResponseEntity.ok(service.getAllCustomers(pageable));
     }
 
 
