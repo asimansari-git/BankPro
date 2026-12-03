@@ -2,8 +2,11 @@ package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.AccountDTO;
 import com.screenprog.application.dtos.AccountResponse;
+import com.screenprog.application.dtos.ApplicationResponse;
 import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
 import com.screenprog.application.dtos.CustomerResponse;
+import com.screenprog.application.dtos.StaffDepositWithdrawDTO;
+import com.screenprog.application.dtos.TransactionResponse;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.dtos.CustomerDTO;
 import com.screenprog.application.dtos.TransferDTO;
@@ -67,7 +70,7 @@ public class StaffController {
     /*TODO: This is completed and working very well*/
     /*TODO: Do not touch it! It's working very fine*/
     @PostMapping("/add-one-customer")
-    public ResponseEntity<Void> addCustomer(@ModelAttribute CustomerDTO customer, UriComponentsBuilder ucb){
+    public ResponseEntity<Void> addCustomer(@Valid @ModelAttribute CustomerDTO customer, UriComponentsBuilder ucb){
         LOGGER.info("Inside add one customer");
         Customer customer1 = service.addCustomer(customer);
         URI locationOfNewCustomer = ucb.path("/staff/get-customer/{id}")
@@ -96,8 +99,8 @@ public class StaffController {
 
 
     @PostMapping("deposit")
-    public ResponseEntity<String> deposit(@RequestBody @Valid TransferDTO transferDTO){
-        Transaction transaction = service.deposit(transferDTO.accountIdOfReceiver(), transferDTO.balance());
+    public ResponseEntity<String> deposit(@RequestBody @Valid StaffDepositWithdrawDTO dto){
+        Transaction transaction = service.deposit(dto.accountNumber(), dto.amount());
         if(transaction == null)
             return ResponseEntity.notFound().build();
         return ResponseEntity.ok("Deposit Successful");
@@ -105,17 +108,20 @@ public class StaffController {
 
 
     @PutMapping("withdraw")
-    public ResponseEntity<String> withdraw(@RequestBody @Valid TransferDTO transferDTO){
+    public ResponseEntity<String> withdraw(@RequestBody @Valid StaffDepositWithdrawDTO dto){
         LOGGER.info("Inside withdraw");
-        Transaction transaction = service.withdraw(transferDTO.accountIdOfReceiver(), transferDTO.balance());
+        Transaction transaction = service.withdraw(dto.accountNumber(), dto.amount());
         if (transaction == null)
             return ResponseEntity.notFound().build();
         return ResponseEntity.ok("Withdrawal Successful");
     }
 
     @GetMapping("get-pending-application")
-    public ResponseEntity<List<Application>> getPendingApplications(){
-        List<Application> pendingApplications = applicationsService.getPendingApplications();
+    public ResponseEntity<List<ApplicationResponse>> getPendingApplications(){
+        List<ApplicationResponse> pendingApplications = applicationsService.getPendingApplications()
+                .stream()
+                .map(ApplicationResponse::from)
+                .toList();
         return pendingApplications.isEmpty()?
                 ResponseEntity.notFound().build():
                 ResponseEntity.ok(pendingApplications);
@@ -124,8 +130,11 @@ public class StaffController {
     /*TODO: implement customer creation if application is verified :o DONE */
     /*TODO: Test this implementation :o DONE*/
     @PostMapping("update-applications")
-    public ResponseEntity<List<Application>> updateApplicationStatus(@RequestBody @Valid List<ApplicationStatusUpdateDTO> applications){
-        return ResponseEntity.ok(applicationsService.updateApplications(applications));
+    public ResponseEntity<List<ApplicationResponse>> updateApplicationStatus(@RequestBody @Valid List<ApplicationStatusUpdateDTO> applications){
+        return ResponseEntity.ok(applicationsService.updateApplications(applications)
+                .stream()
+                .map(ApplicationResponse::from)
+                .toList());
     }
 
     /*TODO: Add a feature to fetch the pending accounts to make them active*/
@@ -134,8 +143,8 @@ public class StaffController {
     /*TODO: Test this end point :o DONE*/
     /*TODO: The precision needs to be fixed from 7876.540000000001 to 7876.54*/
     @PutMapping("transfer-amount")
-    public ResponseEntity<Transaction> transferAmount(@RequestBody @Valid TransferDTO transferDTO){
-        return ResponseEntity.ok(service.transferAmount(transferDTO));
+    public ResponseEntity<TransactionResponse> transferAmount(@RequestBody @Valid TransferDTO transferDTO){
+        return ResponseEntity.ok(TransactionResponse.from(service.transferAmount(transferDTO)));
     }
 
 

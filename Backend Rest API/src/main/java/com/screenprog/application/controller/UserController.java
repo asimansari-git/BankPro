@@ -116,11 +116,11 @@ public class UserController {
     /* TODO: This end-point might get suspension */
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PutMapping("withdraw")
-    public ResponseEntity<Transaction> withdraw(@RequestBody @Valid WithdrawDTO withdrawDTO) {
+    public ResponseEntity<TransactionResponse> withdraw(@RequestBody @Valid WithdrawDTO withdrawDTO) {
         Transaction transaction = userService.withdraw(withdrawDTO);
         if (transaction == null)
             return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(transaction);
+        return ResponseEntity.ok(TransactionResponse.from(transaction));
     }
 
     /* TODO: This end-point might get suspension */
@@ -152,7 +152,7 @@ public class UserController {
     /* THis end-point is working well */
     @PostMapping("change-password")
     @PreAuthorize("@securityService.ownsUsername(authentication.name, #user.username)")
-    public ResponseEntity<UserResponse> changePassword(@RequestBody ChangePasswordDTO user) {
+    public ResponseEntity<UserResponse> changePassword(@RequestBody @Valid ChangePasswordDTO user) {
         Users userWithUpdatedPassword = service.changePassword(user);
         if (userWithUpdatedPassword == null)
             return ResponseEntity.notFound().build();
@@ -163,9 +163,12 @@ public class UserController {
     /* test passed */
     @GetMapping("transaction-history") // ?accountNumber=************
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #accountNumber)")
-    public ResponseEntity<List<Transaction>> transactions(@RequestParam("id") Long accountNumber) {
+    public ResponseEntity<List<TransactionResponse>> transactions(@RequestParam("id") Long accountNumber) {
         LOGGER.info("In transaction history");
-        return ResponseEntity.ok(userService.getTransactionHistory(accountNumber));
+        return ResponseEntity.ok(userService.getTransactionHistory(accountNumber)
+                .stream()
+                .map(TransactionResponse::from)
+                .toList());
     }
 
 }

@@ -35,7 +35,7 @@ public class DebitCard {
     )
     private String cvv;
     @Column(
-            columnDefinition = "VARCHAR(50)"
+            columnDefinition = "VARCHAR(255)"
     )
     private String cardHolderName;
     @Column(

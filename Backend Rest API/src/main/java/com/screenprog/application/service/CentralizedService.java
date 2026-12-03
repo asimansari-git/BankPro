@@ -253,9 +253,7 @@ public class CentralizedService {
      * @see StaffRepository
      * */
     public List<Staff> getAllStaff() {
-        List<Staff> staffList = staffRepository.findAll();
-        staffList.forEach(staff -> staff.setPassword("********"));
-        return staffList;
+        return staffRepository.findAll();
     }
 
 
@@ -439,9 +437,9 @@ public class CentralizedService {
     public Users register(Users user) {
         LOGGER.info("Inside register");
         if(user.getUsername() == null)
-            throw new RuntimeException("Null Username");
+            throw new IllegalArgumentException("Username cannot be null");
         if(usersRepository.existsByUsername(user.getUsername()))
-            throw new RuntimeException("Already exist");
+            throw new IllegalStateException("Username already exists");
         user.setPassword(encoder.encode(user.getPassword()));
         return usersRepository.save(user);
     }
@@ -479,25 +477,28 @@ public class CentralizedService {
             return null;
         if(!encoder.matches(user.currentPass(), userInDB.getPassword()))
             throw new IllegalArgumentException("Incorrect current password");
-        userInDB.setPassword(encoder.encode(user.newPass()));
+        String encodedNewPass = encoder.encode(user.newPass());
         List<String> roles = userInDB.getRoles() != null ? userInDB.getRoles() : List.of();
         if (roles.contains("ADMIN")) {
+            userInDB.setPassword(encodedNewPass);
             return usersRepository.save(userInDB);
         }
         if (roles.contains("STAFF")) {
             Staff staff = staffRepository.findByEmail(userInDB.getUsername());
             if (staff == null)
                 return null;
-            staff.setPassword(userInDB.getPassword());
+            staff.setPassword(encodedNewPass);
             staffRepository.save(staff);
+            userInDB.setPassword(encodedNewPass);
             return usersRepository.save(userInDB);
         }
         if (roles.contains("USER")) {
             Customer customer = customerRepository.findById(Long.valueOf(userInDB.getUsername())).orElse(null);
             if (customer == null)
                 return null;
-            customer.setPassword(userInDB.getPassword());
+            customer.setPassword(encodedNewPass);
             customerRepository.save(customer);
+            userInDB.setPassword(encodedNewPass);
             return usersRepository.save(userInDB);
         }
         return null;

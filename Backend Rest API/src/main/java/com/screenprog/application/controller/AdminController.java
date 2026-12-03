@@ -1,6 +1,8 @@
 package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.AdminRegisterDTO;
+import com.screenprog.application.dtos.LoginRequest;
+import com.screenprog.application.dtos.StaffCreateDTO;
 import com.screenprog.application.dtos.StaffResponse;
 import com.screenprog.application.model.Staff;
 import com.screenprog.application.model.Users;
@@ -45,7 +47,11 @@ public class AdminController {
      * @return Verified object with token and path
      * */
     @PostMapping("login")
-    public ResponseEntity<Verified> login(@RequestBody Users user){
+    public ResponseEntity<Verified> login(@RequestBody @Valid LoginRequest loginRequest){
+        Users user = Users.builder()
+                .username(loginRequest.username())
+                .password(loginRequest.password())
+                .build();
         String token = service.verify(user);
         String path = null;
         if (token != null)
@@ -88,8 +94,8 @@ public class AdminController {
      * @param staff Staff object
      * @return String message 'Created successfully' */
     @PostMapping("/add-one-staff")
-    public ResponseEntity<String> addStaff(@RequestBody Staff staff, UriComponentsBuilder ucb){
-        Staff staff1 = service.addStaff(staff);
+    public ResponseEntity<String> addStaff(@RequestBody @Valid StaffCreateDTO staffDto, UriComponentsBuilder ucb){
+        Staff staff1 = service.addStaff(staffDto.toStaff());
         URI locationOfStaff = ucb.path("admin/get-staff/{id}")
                 .buildAndExpand(staff1.getStaffId().toString())
                 .toUri();
