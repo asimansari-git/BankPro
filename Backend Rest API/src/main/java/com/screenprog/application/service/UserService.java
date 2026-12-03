@@ -87,7 +87,7 @@ public class UserService {
     /*TODO: Test this function and it's working*/
     @Transactional
     public Account openAccount(AccountDTO accountDto) {
-        Optional<Customer> byId = customerRepository.findById(accountDto.customerId());
+        Optional<Customer> byId = customerRepository.findByIdWithLock(accountDto.customerId());
         if (byId.isEmpty())
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Customer not found");
 

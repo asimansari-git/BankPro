@@ -167,8 +167,10 @@ public class CentralizedService {
      */
     @Transactional
     public Customer addCustomer(CustomerDTO customerDTO) {
-        Customer customer = null;
-        customer = customerDTO.toCustomer();
+        if (customerRepository.existsByEmail(customerDTO.email())) {
+            throw new IllegalStateException("Customer email already exists");
+        }
+        Customer customer = customerDTO.toCustomer();
         Customer saved = customerRepository.save(customer);
         String encodedPassword = register(saved.toUser()).getPassword();
         saved.setPassword(encodedPassword);
