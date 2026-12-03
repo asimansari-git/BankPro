@@ -46,13 +46,12 @@ public class UserController {
     }
 
     @PostMapping("forgot-pass-change")
-    public String forgotPassChange(@RequestBody ForgotPass forgotPass) {
-
-        if (otpService.verifyOtp(forgotPass.email(), forgotPass.otp())) {
-            otpService.clearOtp(forgotPass.email());
-            return service.changePassword(forgotPass.email(), forgotPass.newPass());
+    public ResponseEntity<String> forgotPassChange(@RequestBody ForgotPass forgotPass) {
+        if (otpService.verifyOtp(forgotPass.email(), forgotPass.otp(), OtpService.OtpPurpose.PASSWORD_RESET)) {
+            otpService.clearOtp(forgotPass.email(), OtpService.OtpPurpose.PASSWORD_RESET);
+            return ResponseEntity.ok(service.changePassword(forgotPass.email(), forgotPass.newPass()));
         }
-        return "Wrong OTP!";
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid or expired OTP");
     }
 
     @PostMapping("email")

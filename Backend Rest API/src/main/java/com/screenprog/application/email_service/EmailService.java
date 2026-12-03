@@ -31,15 +31,18 @@ public class EmailService {
     }
 
     public String sendOTP(String email) {
+        return sendOTP(email, OtpService.OtpPurpose.REGISTRATION);
+    }
+
+    public String sendOTP(String email, OtpService.OtpPurpose purpose) {
         SimpleMailMessage message = new SimpleMailMessage();
-        String otp = otpService.generateOtp(email);
+        String otp = otpService.generateOtp(email, purpose);
         if (otp == null) {
             return "OTP already sent";
         }
         message.setTo(email);
         message.setSubject("Your OTP");
-        message.setText("Your OTP for email verification  : "
-                + otp);
+        message.setText("Your OTP for email verification  : " + otp);
 
         MAIL_EXECUTOR.submit(() -> mailSender.send(message));
 

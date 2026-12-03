@@ -556,7 +556,7 @@ public class CentralizedService {
     /*TODO: Test this method*/
     public String verifyEmailForPassWord(String email) {
         if(customerRepository.existsByEmail(email) || staffRepository.existsByEmail(email)){
-            return emailService.sendOTP(email);
+            return emailService.sendOTP(email, com.screenprog.application.email_service.OtpService.OtpPurpose.PASSWORD_RESET);
         }
         return null;
     }
