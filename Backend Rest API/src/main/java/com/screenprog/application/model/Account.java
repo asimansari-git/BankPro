@@ -73,6 +73,9 @@ public class Account {
     @JoinColumn(name = "card_id")
     private DebitCard card;
 
+    @Version
+    private Long version;
+
 }
 
 

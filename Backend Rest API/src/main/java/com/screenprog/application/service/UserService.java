@@ -184,14 +184,16 @@ public class UserService {
     /*TODO: Test this function it requires pin*/
     @Transactional
     public Transaction withdraw(WithdrawDTO withdrawDTO) {
+        String hashedPin = accountRepository.findPinByAccountNumber(withdrawDTO.accountNumber()).orElse(null);
+        if (hashedPin == null)
+            return null;
+        if (!encoder.matches(withdrawDTO.pin(), hashedPin))
+            throw new IllegalArgumentException("Incorrect pin - withdrawal failed");
+
         Account account = getAccount(withdrawDTO.accountNumber());
         if(account == null)
             return null;
         centralizedService.requireActive(account);
-        if (account.getCard() == null)
-            throw new IllegalStateException("Account has no debit card");
-        if(!encoder.matches(withdrawDTO.pin(), account.getCard().getPin()))
-            throw  new IllegalArgumentException("Incorrect pin - withdrawal failed");
         if(account.getBalance().subtract(withdrawDTO.balance()).compareTo(BigDecimal.valueOf(100)) < 0)
             throw new IllegalArgumentException("Insufficient balance");
 
@@ -211,16 +213,18 @@ public class UserService {
     /*TODO: Test this function*/
     @Transactional
     public Transaction deposit(WithdrawDTO withdrawDTO) {
+        if(withdrawDTO.balance().compareTo(BigDecimal.ZERO) <= 0)
+            throw new IllegalArgumentException("Deposit amount must be positive");
+        String hashedPin = accountRepository.findPinByAccountNumber(withdrawDTO.accountNumber()).orElse(null);
+        if (hashedPin == null)
+            return null;
+        if (!encoder.matches(withdrawDTO.pin(), hashedPin))
+            throw new IllegalArgumentException("Incorrect pin - deposit failed");
+
         Account account = getAccount(withdrawDTO.accountNumber());
         if(account == null)
             return null;
         centralizedService.requireActive(account);
-        if (account.getCard() == null)
-            throw new IllegalStateException("Account has no debit card");
-        if(withdrawDTO.balance().compareTo(BigDecimal.ZERO) <= 0)
-            throw new IllegalArgumentException("Deposit amount must be positive");
-        if(!encoder.matches(withdrawDTO.pin(), account.getCard().getPin()))
-            throw new IllegalArgumentException("Incorrect pin - deposit failed");
         account.setBalance(account.getBalance().add(withdrawDTO.balance()).setScale(4, RoundingMode.HALF_EVEN));
         Transaction transaction = Transaction.builder()
                 .accountId(account)
