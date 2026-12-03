@@ -8,8 +8,10 @@ import com.screenprog.application.service.CentralizedService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -42,15 +44,16 @@ public class AdminController {
      * @return Verified object with token and path
      * */
     @PostMapping("login")
-    private ResponseEntity<Verified> login(@RequestBody Users user){
-        String token = service.verify(user);
-        String path = null;
-        if(token != null)
-            path = service.getPath(user);
-        var verified = new Verified(token, path);
-
-        return ResponseEntity.ok(verified);
-
+    public ResponseEntity<Verified> login(@RequestBody Users user){
+        try {
+            String token = service.verify(user);
+            String path = null;
+            if (token != null)
+                path = service.getPath(user);
+            return ResponseEntity.ok(new Verified(token, path));
+        } catch (AuthenticationException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
     }
 
 
@@ -63,9 +66,11 @@ public class AdminController {
     @GetMapping("/hello")
     public ResponseEntity<Map<String, String>> hello(@RequestParam String name){
         Map<String, String> map = new HashMap<>();
-        String replace = name.replace(name.charAt(0), String.valueOf(name.charAt(0)).toUpperCase().charAt(0));
+        String formatted = (name == null || name.isBlank())
+                ? "Guest"
+                : Character.toUpperCase(name.charAt(0)) + name.substring(1);
 
-        map.put("msg", "Hello, " + replace);
+        map.put("msg", "Hello, " + formatted);
         LOGGER.info("in hello...");
         return ResponseEntity.ok(map);
     }

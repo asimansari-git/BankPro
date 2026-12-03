@@ -146,7 +146,7 @@ public class UserService {
         centralizedService.requireActive(accountOfReceiver);
         centralizedService.requireActive(accountOfSender);
 
-        if (accountOfSender.getBalance().subtract(transferDTO.balance()).compareTo(BigDecimal.valueOf(100)) <= 0)
+        if (accountOfSender.getBalance().subtract(transferDTO.balance()).compareTo(BigDecimal.valueOf(100)) < 0)
             return "Insufficient balance";
 
         accountOfReceiver.setBalance(accountOfReceiver.getBalance().add(transferDTO.balance()).setScale(4, RoundingMode.HALF_EVEN));
@@ -192,7 +192,7 @@ public class UserService {
             throw new IllegalStateException("Account has no debit card");
         if(!encoder.matches(withdrawDTO.pin(), account.getCard().getPin()))
             throw  new IllegalArgumentException("Incorrect pin - withdrawal failed");
-        if(account.getBalance().subtract(withdrawDTO.balance()).compareTo(BigDecimal.valueOf(100)) <= 0)
+        if(account.getBalance().subtract(withdrawDTO.balance()).compareTo(BigDecimal.valueOf(100)) < 0)
             throw new IllegalArgumentException("Insufficient balance");
 
         account.setBalance(account.getBalance().subtract( withdrawDTO.balance()).setScale(4, RoundingMode.HALF_EVEN));

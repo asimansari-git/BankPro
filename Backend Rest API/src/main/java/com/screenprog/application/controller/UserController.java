@@ -126,11 +126,17 @@ public class UserController {
     /* TODO: This end-point might get suspension */
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PutMapping("withdraw")
-    public ResponseEntity<Transaction> withdraw(@RequestBody @Valid WithdrawDTO withdrawDTO) {
-        Transaction transaction = userService.withdraw(withdrawDTO);
-        if (transaction == null)
-            return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(transaction);
+    public ResponseEntity<?> withdraw(@RequestBody @Valid WithdrawDTO withdrawDTO) {
+        try {
+            Transaction transaction = userService.withdraw(withdrawDTO);
+            if (transaction == null)
+                return ResponseEntity.notFound().build();
+            return ResponseEntity.ok(transaction);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
     /* TODO: This end-point might get suspension */
@@ -144,8 +150,8 @@ public class UserController {
             return ResponseEntity.ok("Deposit Successful");
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
 

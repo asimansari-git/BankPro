@@ -9,6 +9,7 @@ import com.screenprog.application.for_optimization.TransactionDetails;
 import com.screenprog.application.model.*;
 import com.screenprog.application.service.ApplicationsService;
 import com.screenprog.application.service.CentralizedService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -33,7 +34,7 @@ public class StaffController {
 
 
     @PostMapping("/add-one-account")
-    private ResponseEntity<Void> addAccount(@RequestBody AccountDTO account, UriComponentsBuilder ucb) {
+    public ResponseEntity<Void> addAccount(@RequestBody @Valid AccountDTO account, UriComponentsBuilder ucb) {
         Optional<Account> accountSaved = service.addAccount(account);
 
         if(accountSaved.isEmpty())
@@ -46,8 +47,8 @@ public class StaffController {
     }
 
     @GetMapping("get-account/{id}")
-    private ResponseEntity<Account> getById(@PathVariable Long id){
-        Optional<Account> account = Optional.of(service.getAccount(id));
+    public ResponseEntity<Account> getById(@PathVariable Long id){
+        Optional<Account> account = Optional.ofNullable(service.getAccount(id));
         return account.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
 
@@ -72,7 +73,7 @@ public class StaffController {
     }
 
     @GetMapping("all-transactions")
-    private ResponseEntity<List<TransactionDetails>> allTransactions(){
+    public ResponseEntity<List<TransactionDetails>> allTransactions(){
         return ResponseEntity.ok(service.getAllTransactions());
     }
     @GetMapping("/get-customer")
@@ -91,7 +92,7 @@ public class StaffController {
 
 
     @PostMapping("deposit")
-    public ResponseEntity<String> deposit(@RequestBody TransferDTO transferDTO){
+    public ResponseEntity<String> deposit(@RequestBody @Valid TransferDTO transferDTO){
         try{
             Transaction transaction = service.deposit(transferDTO.accountIdOfReceiver(), transferDTO.balance());
             if(transaction == null)
@@ -99,14 +100,14 @@ public class StaffController {
             return ResponseEntity.ok("Deposit Successful");
         } catch (IllegalArgumentException e){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        } catch (RuntimeException e){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (IllegalStateException e){
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
 
 
     @PutMapping("withdraw")
-    public ResponseEntity<String> withdraw(@RequestBody TransferDTO transferDTO){
+    public ResponseEntity<String> withdraw(@RequestBody @Valid TransferDTO transferDTO){
         LOGGER.info("Inside withdraw");
         try {
             Transaction transaction = service.withdraw(transferDTO.accountIdOfReceiver(), transferDTO.balance());
@@ -115,8 +116,8 @@ public class StaffController {
             return ResponseEntity.ok("Withdrawal Successful");
         } catch (IllegalArgumentException e){
             return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (RuntimeException e){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (IllegalStateException e){
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
 
@@ -141,8 +142,14 @@ public class StaffController {
     /*TODO: Test this end point :o DONE*/
     /*TODO: The precision needs to be fixed from 7876.540000000001 to 7876.54*/
     @PutMapping("transfer-amount")
-    public ResponseEntity<Transaction> transferAmount(@RequestBody TransferDTO transferDTO){
-        return ResponseEntity.ok(service.transferAmount(transferDTO));
+    public ResponseEntity<Transaction> transferAmount(@RequestBody @Valid TransferDTO transferDTO){
+        try {
+            return ResponseEntity.ok(service.transferAmount(transferDTO));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
     }
 
 

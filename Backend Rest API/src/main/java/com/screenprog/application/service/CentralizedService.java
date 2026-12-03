@@ -395,15 +395,15 @@ public class CentralizedService {
         }
 
         if (accountOfReceiver == null)
-            return Transaction.builder().description("Receiver account is incorrect").build();
+            throw new IllegalArgumentException("Receiver account is incorrect");
         if (accountOfSender == null)
-            return Transaction.builder().description("Sender account is incorrect").build();
+            throw new IllegalArgumentException("Sender account is incorrect");
 
         requireActive(accountOfReceiver);
         requireActive(accountOfSender);
 
         if (accountOfSender.getBalance().subtract(transferDTO.balance()).compareTo(BigDecimal.valueOf(100)) < 0)
-            return Transaction.builder().description("Insufficient balance").build();
+            throw new IllegalArgumentException("Insufficient balance");
 
         accountOfReceiver.setBalance(accountOfReceiver.getBalance().add(transferDTO.balance()).setScale(4, RoundingMode.HALF_EVEN));
         accountOfSender.setBalance(accountOfSender.getBalance().subtract(transferDTO.balance()).setScale(4, RoundingMode.HALF_EVEN));
@@ -417,7 +417,7 @@ public class CentralizedService {
                         .build(),
                 Transaction.builder()
                         .accountId(accountOfSender)
-                        .description("Credited to " + transferDTO.accountIdOfReceiver())
+                        .description("Transferred to " + transferDTO.accountIdOfReceiver())
                         .amount(transferDTO.balance().setScale(4, RoundingMode.HALF_EVEN))
                         .balanceLeft(accountOfSender.getBalance().setScale(4, RoundingMode.HALF_EVEN))
                         .build()));
