@@ -1,6 +1,7 @@
 package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.AdminRegisterDTO;
+import com.screenprog.application.dtos.StaffResponse;
 import com.screenprog.application.model.Staff;
 import com.screenprog.application.model.Users;
 import com.screenprog.application.model.Verified;
@@ -109,19 +110,19 @@ public class AdminController {
     }
 
     @GetMapping("get-staff/{id}")
-    public ResponseEntity<Staff> getStaff(@PathVariable Long id){
+    public ResponseEntity<StaffResponse> getStaff(@PathVariable Long id){
         Staff staff = service.getStaff(id);
         if(staff == null)
             return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(staff);
+        return ResponseEntity.ok(StaffResponse.from(staff));
     }
 
     @GetMapping("/get-all-staff")
-    public ResponseEntity<List<Staff>> getAllStaff(){
+    public ResponseEntity<List<StaffResponse>> getAllStaff(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String name = authentication.getName();
         LOGGER.info(name);
-        return ResponseEntity.ok(service.getAllStaff());
+        return ResponseEntity.ok(service.getAllStaff().stream().map(StaffResponse::from).toList());
     }
 
 

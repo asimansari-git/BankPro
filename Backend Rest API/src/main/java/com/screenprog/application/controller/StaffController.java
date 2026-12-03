@@ -1,7 +1,9 @@
 package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.AccountDTO;
+import com.screenprog.application.dtos.AccountResponse;
 import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
+import com.screenprog.application.dtos.CustomerResponse;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.dtos.CustomerDTO;
 import com.screenprog.application.dtos.TransferDTO;
@@ -48,8 +50,9 @@ public class StaffController {
     }
 
     @GetMapping("get-account/{id}")
-    public ResponseEntity<Account> getById(@PathVariable Long id){
-        Optional<Account> account = Optional.ofNullable(service.getAccount(id));
+    public ResponseEntity<AccountResponse> getById(@PathVariable Long id){
+        Optional<AccountResponse> account = Optional.ofNullable(service.getAccount(id))
+                .map(AccountResponse::from);
         return account.map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
 
@@ -78,12 +81,12 @@ public class StaffController {
         return ResponseEntity.ok(service.getAllTransactions());
     }
     @GetMapping("/get-customer")
-    public ResponseEntity<Customer> getCustomer(@RequestParam Long id){
+    public ResponseEntity<CustomerResponse> getCustomer(@RequestParam Long id){
         Customer customer = service.getCustomer(id);
         if(customer == null)
             return ResponseEntity.notFound().build();
 
-        return ResponseEntity.ok(customer);
+        return ResponseEntity.ok(CustomerResponse.from(customer));
     }
 
     @GetMapping("/get-all-customers")

@@ -97,9 +97,10 @@ public class UserController {
 
     @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #id)")
     @GetMapping("dashboard")
-    public ResponseEntity<Customer> dashboard(@RequestParam Long id) {
+    public ResponseEntity<CustomerResponse> dashboard(@RequestParam Long id) {
         LOGGER.info("We passed into dashboard endpoint");
         return userService.getCustomer(id)
+                .map(CustomerResponse::from)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -108,9 +109,9 @@ public class UserController {
     /* TODO: This endpoint is working well */
     @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #accountDTO.customerId())")
     @PostMapping("open-account")
-    public ResponseEntity<Account> openAccount(@RequestBody @Valid AccountDTO accountDTO) {
+    public ResponseEntity<AccountResponse> openAccount(@RequestBody @Valid AccountDTO accountDTO) {
         LOGGER.info("In openAccount");
-        return ResponseEntity.ok(userService.openAccount(accountDTO));
+        return ResponseEntity.ok(AccountResponse.from(userService.openAccount(accountDTO)));
     }
 
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #accountNumber)")
@@ -174,11 +175,11 @@ public class UserController {
     /* THis end-point is working well */
     @PostMapping("change-password")
     @PreAuthorize("@securityService.ownsUsername(authentication.name, #user.username)")
-    public ResponseEntity<Users> changePassword(@RequestBody ChangePasswordDTO user) {
+    public ResponseEntity<UserResponse> changePassword(@RequestBody ChangePasswordDTO user) {
         Users userWithUpdatedPassword = service.changePassword(user);
         if (userWithUpdatedPassword == null)
             return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(userWithUpdatedPassword);
+        return ResponseEntity.ok(UserResponse.from(userWithUpdatedPassword));
     }
 
     /* TODO: Test this end point :o DONE */
