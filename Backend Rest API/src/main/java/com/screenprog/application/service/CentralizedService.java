@@ -468,35 +468,35 @@ public class CentralizedService {
      * @see ChangePasswordDTO
      * @see Users
      * */
+    @Transactional
     public Users changePassword(ChangePasswordDTO user) {
         Users userInDB = usersRepository.findByUsername(user.username());
         if (userInDB == null)
             return null;
         if(!encoder.matches(user.currentPass(), userInDB.getPassword()))
-            throw new RuntimeException("Incorrect pin");
+            throw new IllegalArgumentException("Incorrect current password");
         userInDB.setPassword(encoder.encode(user.newPass()));
-        LOGGER.info(userInDB.getRoles().toString());
-        return switch (userInDB.getRoles().getFirst()) {
-            case "ADMIN" -> usersRepository.save(userInDB);
-            case "STAFF" -> {
-                Staff staff = staffRepository.findByEmail(userInDB.getUsername());
-                if(staff == null)
-                    yield null;
-                staff.setPassword(userInDB.getPassword());
-                staffRepository.save(staff);
-                yield usersRepository.save(userInDB);
-            }
-            case "USER" -> {
-                Customer customer = customerRepository.findById(Long.valueOf(userInDB.getUsername())).orElse(null);
-                if(customer == null)
-                    yield null;
-                customer.setPassword(userInDB.getPassword());
-                customerRepository.save(customer);
-                yield usersRepository.save(userInDB);
-            }
-            default -> null;
-        };
-
+        List<String> roles = userInDB.getRoles() != null ? userInDB.getRoles() : List.of();
+        if (roles.contains("ADMIN")) {
+            return usersRepository.save(userInDB);
+        }
+        if (roles.contains("STAFF")) {
+            Staff staff = staffRepository.findByEmail(userInDB.getUsername());
+            if (staff == null)
+                return null;
+            staff.setPassword(userInDB.getPassword());
+            staffRepository.save(staff);
+            return usersRepository.save(userInDB);
+        }
+        if (roles.contains("USER")) {
+            Customer customer = customerRepository.findById(Long.valueOf(userInDB.getUsername())).orElse(null);
+            if (customer == null)
+                return null;
+            customer.setPassword(userInDB.getPassword());
+            customerRepository.save(customer);
+            return usersRepository.save(userInDB);
+        }
+        return null;
     }
 
 
@@ -557,16 +557,32 @@ public class CentralizedService {
     }
 
     /*TODO: Test this method*/
+    @Transactional
     public String changePassword(String email, String newPass) {
+        String encoded = encoder.encode(newPass);
         Customer customer = customerRepository.findByEmail(email);
-        customer.setPassword(encoder.encode(newPass));
-        Users byUsername = usersRepository.findByUsername(customer.getCustomerID().toString());
-        byUsername.setPassword(customer.getPassword());
-        //TODO:
-        // Send email of password changed.
-        customerRepository.save(customer);
-        usersRepository.save(byUsername);
-        return "Password changed successfully";
+        if (customer != null) {
+            customer.setPassword(encoded);
+            Users byUsername = usersRepository.findByUsername(customer.getCustomerID().toString());
+            if (byUsername != null) {
+                byUsername.setPassword(encoded);
+                usersRepository.save(byUsername);
+            }
+            customerRepository.save(customer);
+            return "Password changed successfully";
+        }
+        Staff staff = staffRepository.findByEmail(email);
+        if (staff != null) {
+            staff.setPassword(encoded);
+            Users byUsername = usersRepository.findByUsername(staff.getEmail());
+            if (byUsername != null) {
+                byUsername.setPassword(encoded);
+                usersRepository.save(byUsername);
+            }
+            staffRepository.save(staff);
+            return "Password changed successfully";
+        }
+        throw new IllegalArgumentException("User not found for email");
     }
 
     public void requireActive(Account account){

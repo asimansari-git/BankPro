@@ -1,5 +1,6 @@
 package com.screenprog.application.service;
 
+import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
 import com.screenprog.application.dtos.CustomerDTO;
 import com.screenprog.application.email_service.EmailService;
 import com.screenprog.application.model.Application;
@@ -15,8 +16,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
 /**
  * Service class responsible for managing and processing applications in the system.
@@ -123,32 +126,45 @@ public class ApplicationsService {
      * @see ApplicationStatus
      * @see EmailService#sendEmail
      */
-    public List<Application> updateApplications(List<Application> applications) {
-        /*TODO: filter out the NON_VERIFIED applications and send them a non verified email :o DONE*/
-        applications.parallelStream()
-                .filter(application -> application.getStatus().equals(ApplicationStatus.NON_VERIFIED))
-                .map(Application::toApplicationNotVerifiedEmail)
-                .forEach(emailService::sendEmail);
+    public List<Application> updateApplications(List<ApplicationStatusUpdateDTO> updates) {
+        Map<Long, ApplicationStatus> statusById = updates.stream()
+                .collect(Collectors.toMap(ApplicationStatusUpdateDTO::id, ApplicationStatusUpdateDTO::status, (a, b) -> b));
 
-        List<Application> savedApplications = applicationsRepository.saveAll(applications);
+        List<Application> existingApps = applicationsRepository.findAllById(statusById.keySet()).stream()
+                .filter(app -> app.getStatus() == ApplicationStatus.PENDING)
+                .toList();
+
+        existingApps.forEach(app -> app.setStatus(statusById.get(app.getId())));
+        List<Application> savedApplications = applicationsRepository.saveAll(existingApps);
+
+        savedApplications.stream()
+                .filter(app -> app.getStatus() == ApplicationStatus.NON_VERIFIED)
+                .map(Application::toApplicationNotVerifiedEmail)
+                .forEach(emailDto -> {
+                    try {
+                        emailService.sendEmail(emailDto);
+                    } catch (Exception e) {
+                        LOGGER.error("Failed to send rejection email", e);
+                    }
+                });
+
         List<Application> verifiedApplications = savedApplications.stream()
-                .filter(application -> application.getStatus().equals(ApplicationStatus.VERIFIED))
+                .filter(app -> app.getStatus() == ApplicationStatus.VERIFIED)
                 .toList();
         ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
         for (Application value : verifiedApplications) {
-                executorService.submit(() -> {
-                    try {
-                        var customerDTO = value.toCustomerDTO();
-                        Customer customer = userService.registerCustomer(customerDTO, value.getImage());
-                        emailService.sendEmail(customer.toApplicationVerifiedEmail());
-                    } catch (Exception e) {
-                        LOGGER.error(e.getMessage());
-                    }
-                });
+            executorService.submit(() -> {
+                try {
+                    var customerDTO = value.toCustomerDTO();
+                    Customer customer = userService.registerCustomer(customerDTO, value.getImage());
+                    emailService.sendEmail(customer.toApplicationVerifiedEmail());
+                } catch (Exception e) {
+                    LOGGER.error("Failed to register verified application {}", value.getId(), e);
+                }
+            });
         }
         executorService.shutdown();
         return savedApplications;
-
     }
 
 }

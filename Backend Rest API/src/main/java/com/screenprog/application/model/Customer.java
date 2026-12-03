@@ -35,13 +35,13 @@ public class Customer {
 
     @Column(
             name = "first_name",
-            columnDefinition = "VARCHAR(10)"
+            columnDefinition = "VARCHAR(100)"
     )
     private String firstName;
 
     @Column(
             name = "last_name",
-            columnDefinition = "VARCHAR(10)"
+            columnDefinition = "VARCHAR(100)"
     )
     private String lastName;
 
@@ -62,7 +62,7 @@ public class Customer {
     private String phoneNumber;
 
     @Column(
-            columnDefinition = "VARCHAR(40)",
+            columnDefinition = "VARCHAR(255)",
             unique = true
     )
     private String email;

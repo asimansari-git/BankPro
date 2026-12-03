@@ -1,6 +1,7 @@
 package com.screenprog.application.controller;
 
 import com.screenprog.application.dtos.AccountDTO;
+import com.screenprog.application.dtos.ApplicationStatusUpdateDTO;
 import com.screenprog.application.for_optimization.AccountDetails;
 import com.screenprog.application.dtos.CustomerDTO;
 import com.screenprog.application.dtos.TransferDTO;
@@ -132,7 +133,7 @@ public class StaffController {
     /*TODO: implement customer creation if application is verified :o DONE */
     /*TODO: Test this implementation :o DONE*/
     @PostMapping("update-applications")
-    public ResponseEntity<List<Application>> updateApplicationStatus(@RequestBody List<Application> applications){
+    public ResponseEntity<List<Application>> updateApplicationStatus(@RequestBody @Valid List<ApplicationStatusUpdateDTO> applications){
         return ResponseEntity.ok(applicationsService.updateApplications(applications));
     }
 

@@ -265,10 +265,17 @@ public class UserService {
      */
     @Transactional
     public Customer registerCustomer(CustomerDTO customerDTO, byte[] image) {
+        if (customerRepository.existsByEmail(customerDTO.email())) {
+            throw new IllegalStateException("Customer already exists for email: " + customerDTO.email());
+        }
         Customer customer = customerDTO.toCustomer();
         customer.setImage(image);
         Customer saved = customerRepository.save(customer);
-        usersRepository.save(saved.toUser());
+        Users user = saved.toUser();
+        if (usersRepository.existsByUsername(user.getUsername())) {
+            throw new IllegalStateException("Credentials already exist for username: " + user.getUsername());
+        }
+        usersRepository.save(user);
         return saved;
     }
 
