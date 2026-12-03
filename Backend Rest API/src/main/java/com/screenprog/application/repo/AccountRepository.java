@@ -21,5 +21,8 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     @Query("SELECT a FROM Account a WHERE a.accountNumber = :accountNumber")
     Optional<Account> findByAccountNumberWithLock(@Param("accountNumber") Long accountNumber);
 
+    @Query("SELECT a.card.pin FROM Account a WHERE a.accountNumber = :accountNumber")
+    Optional<String> findPinByAccountNumber(@Param("accountNumber") Long accountNumber);
+
     boolean existsByAccountNumberAndCustomer_CustomerID(Long accountNumber, Long customerId);
 }

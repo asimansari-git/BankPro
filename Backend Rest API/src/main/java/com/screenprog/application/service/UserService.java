@@ -115,8 +115,14 @@ public class UserService {
     /*TODO: Test this end point and it's new functionality of working with pin*/
     @Transactional
     public String transferAmount(TransferDTO transferDTO) {
+        String hashedPin = accountRepository.findPinByAccountNumber(transferDTO.accountIdOfSender()).orElse(null);
+        if(hashedPin == null) return "Sender account is incorrect";
+        if(!encoder.matches(transferDTO.pin(), hashedPin))
+            return "Incorrect pin - Transaction failed!";
+
         Account accountOfReceiver = null;
         Account accountOfSender = null;
+
         if (transferDTO.accountIdOfReceiver() < transferDTO.accountIdOfSender()){
             accountOfReceiver = getAccount(transferDTO.accountIdOfReceiver());
             accountOfSender = getAccount(transferDTO.accountIdOfSender());
@@ -128,8 +134,6 @@ public class UserService {
 
         if (accountOfSender == null)
             return "Sender account is incorrect";
-        if(!encoder.matches(transferDTO.pin(), accountOfSender.getCard().getPin()))
-            return "Incorrect pin - Transaction failed!";
         if (accountOfReceiver == null)
             return "Receiver account is incorrect";
 
