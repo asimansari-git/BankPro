@@ -9,6 +9,9 @@ import com.screenprog.application.service.UserService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -170,12 +173,12 @@ public class UserController {
     /* test passed */
     @GetMapping("transaction-history") // ?accountNumber=************
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #accountNumber)")
-    public ResponseEntity<List<TransactionResponse>> transactions(@RequestParam("accountNumber") Long accountNumber) {
+    public ResponseEntity<Page<TransactionResponse>> transactions(
+            @RequestParam("accountNumber") Long accountNumber,
+            @PageableDefault(size = 20) Pageable pageable) {
         LOGGER.info("In transaction history");
-        return ResponseEntity.ok(userService.getTransactionHistory(accountNumber)
-                .stream()
-                .map(TransactionResponse::from)
-                .toList());
+        return ResponseEntity.ok(userService.getTransactionHistory(accountNumber, pageable)
+                .map(TransactionResponse::from));
     }
 
 }

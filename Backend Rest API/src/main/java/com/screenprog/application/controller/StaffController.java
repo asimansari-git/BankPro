@@ -18,6 +18,9 @@ import com.screenprog.application.service.CentralizedService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -62,8 +65,8 @@ public class StaffController {
     }
 
     @GetMapping("/get-all-accounts")
-    public ResponseEntity<List<AccountDetails>> getAllAccounts(){
-        return ResponseEntity.ok(service.getAllAccounts());
+    public ResponseEntity<Page<AccountResponse>> getAllAccounts(@PageableDefault(size = 20) Pageable pageable){
+        return ResponseEntity.ok(service.getAllAccounts(pageable).map(AccountResponse::from));
     }
 
     /*TODO: test this end-point :o DONE*/
@@ -80,8 +83,8 @@ public class StaffController {
     }
 
     @GetMapping("all-transactions")
-    public ResponseEntity<List<TransactionDetails>> allTransactions(){
-        return ResponseEntity.ok(service.getAllTransactions());
+    public ResponseEntity<Page<TransactionResponse>> allTransactions(@PageableDefault(size = 20) Pageable pageable){
+        return ResponseEntity.ok(service.getAllTransactions(pageable).map(TransactionResponse::from));
     }
     @GetMapping("/get-customer")
     public ResponseEntity<CustomerResponse> getCustomer(@RequestParam Long id){
@@ -93,8 +96,8 @@ public class StaffController {
     }
 
     @GetMapping("/get-all-customers")
-    public ResponseEntity<List<CustomerDetails>> getAllCustomers(){
-        return ResponseEntity.ok(service.getAllCustomer());
+    public ResponseEntity<Page<CustomerResponse>> getAllCustomers(@PageableDefault(size = 20) Pageable pageable){
+        return ResponseEntity.ok(service.getAllCustomers(pageable).map(CustomerResponse::from));
     }
 
 

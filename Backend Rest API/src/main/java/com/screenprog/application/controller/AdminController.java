@@ -12,6 +12,9 @@ import com.screenprog.application.service.CentralizedService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -117,11 +120,11 @@ public class AdminController {
     }
 
     @GetMapping("/get-all-staff")
-    public ResponseEntity<List<StaffResponse>> getAllStaff(){
+    public ResponseEntity<Page<StaffResponse>> getAllStaff(@PageableDefault(size = 20) Pageable pageable){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String name = authentication.getName();
         LOGGER.info(name);
-        return ResponseEntity.ok(service.getAllStaff().stream().map(StaffResponse::from).toList());
+        return ResponseEntity.ok(service.getAllStaff(pageable).map(StaffResponse::from));
     }
 
 
