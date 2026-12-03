@@ -1,6 +1,5 @@
-package com.screenprog.application.repo;
+package com.screenprog.application.staff;
 
-import com.screenprog.application.model.Staff;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

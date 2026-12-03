@@ -96,7 +96,6 @@ public class CentralizedService {
 
     final private CustomerRepository customerRepository;
     final private AccountRepository accountRepository;
-    final private StaffRepository staffRepository;
     final private TransactionsRepository transactionRepository;
     final private EmailService emailService;
     final private AuthService authService;
@@ -104,10 +103,9 @@ public class CentralizedService {
 
     private final Logger LOGGER = LoggerFactory.getLogger(CentralizedService.class);
 
-    public CentralizedService(CustomerRepository customerRepository, AccountRepository accountRepository, StaffRepository staffRepository, TransactionsRepository transactionRepository, EmailService emailService, AuthService authService, PasswordEncoder encoder) {
+    public CentralizedService(CustomerRepository customerRepository, AccountRepository accountRepository, TransactionsRepository transactionRepository, EmailService emailService, AuthService authService, PasswordEncoder encoder) {
         this.customerRepository = customerRepository;
         this.accountRepository = accountRepository;
-        this.staffRepository = staffRepository;
         this.transactionRepository = transactionRepository;
         this.emailService = emailService;
         this.authService = authService;
@@ -191,37 +189,6 @@ public class CentralizedService {
         account.setCard(DebitCard.issue(encoder.encode(accountDto.pin()), customer.getFirstName() + " " + customer.getLastName()));
         accountRepository.save(account);
         return Optional.of(account);
-    }
-
-    /**
-     * This method is used to add a new staff member.
-     * It registers the staff as a user by calling {@link CentralizedService#register},
-     * and saves the staff details in the staff repository.
-     * @param staff {@link Staff} object containing the staff details
-     * @return {@link Staff} object after being saved in the repository
-     * @see CentralizedService#register
-     * @see Staff
-     * @see StaffRepository
-     */
-    @Transactional
-    public Staff addStaff(Staff staff) {
-        String encodedPass = authService.register(staff.toUser()).getPassword();
-        staff.setPassword(encodedPass);
-        return staffRepository.save(staff);
-    }
-
-    /**
-     * This method is used to retrieve all the staff members details
-     * @return {@link List<Staff>} List of Staff
-     * @see Staff
-     * @see StaffRepository
-     * */
-    public List<Staff> getAllStaff() {
-        return staffRepository.findAll();
-    }
-
-    public Page<Staff> getAllStaff(Pageable pageable) {
-        return staffRepository.findAll(pageable);
     }
 
     public Page<Account> getAllAccounts(Pageable pageable) {
@@ -338,16 +305,6 @@ public class CentralizedService {
      * @see CustomerRepository*/
     public Customer getCustomer(Long id) {
         return customerRepository.findById(id).orElse(null);
-    }
-
-    /**
-     * It retrieves a staff by its id
-     * @param id Long id of the staff
-     * @return {@link Staff} object
-     * @see Staff
-     * @see StaffRepository*/
-    public Staff getStaff(Long id) {
-        return staffRepository.findById(id).orElse(null);
     }
 
 

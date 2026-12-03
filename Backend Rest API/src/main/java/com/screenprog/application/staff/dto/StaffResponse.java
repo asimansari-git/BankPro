@@ -1,6 +1,6 @@
-package com.screenprog.application.dtos;
+package com.screenprog.application.staff.dto;
 
-import com.screenprog.application.model.Staff;
+import com.screenprog.application.staff.Staff;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.screenprog.application.model;
+package com.screenprog.application.staff;
 
 import com.screenprog.application.auth.Users;
 import jakarta.persistence.*;
