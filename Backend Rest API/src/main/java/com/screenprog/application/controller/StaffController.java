@@ -97,32 +97,20 @@ public class StaffController {
 
     @PostMapping("deposit")
     public ResponseEntity<String> deposit(@RequestBody @Valid TransferDTO transferDTO){
-        try{
-            Transaction transaction = service.deposit(transferDTO.accountIdOfReceiver(), transferDTO.balance());
-            if(transaction == null)
-                return ResponseEntity.notFound().build();
-            return ResponseEntity.ok("Deposit Successful");
-        } catch (IllegalArgumentException e){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        } catch (IllegalStateException e){
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
+        Transaction transaction = service.deposit(transferDTO.accountIdOfReceiver(), transferDTO.balance());
+        if(transaction == null)
+            return ResponseEntity.notFound().build();
+        return ResponseEntity.ok("Deposit Successful");
     }
 
 
     @PutMapping("withdraw")
     public ResponseEntity<String> withdraw(@RequestBody @Valid TransferDTO transferDTO){
         LOGGER.info("Inside withdraw");
-        try {
-            Transaction transaction = service.withdraw(transferDTO.accountIdOfReceiver(), transferDTO.balance());
-            if (transaction == null)
-                return ResponseEntity.notFound().build();
-            return ResponseEntity.ok("Withdrawal Successful");
-        } catch (IllegalArgumentException e){
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (IllegalStateException e){
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
+        Transaction transaction = service.withdraw(transferDTO.accountIdOfReceiver(), transferDTO.balance());
+        if (transaction == null)
+            return ResponseEntity.notFound().build();
+        return ResponseEntity.ok("Withdrawal Successful");
     }
 
     @GetMapping("get-pending-application")
@@ -147,13 +135,7 @@ public class StaffController {
     /*TODO: The precision needs to be fixed from 7876.540000000001 to 7876.54*/
     @PutMapping("transfer-amount")
     public ResponseEntity<Transaction> transferAmount(@RequestBody @Valid TransferDTO transferDTO){
-        try {
-            return ResponseEntity.ok(service.transferAmount(transferDTO));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+        return ResponseEntity.ok(service.transferAmount(transferDTO));
     }
 
 

@@ -57,14 +57,7 @@ public class UserController {
 
     @PostMapping("email")
     public ResponseEntity<String> email(@RequestBody EmailRequest emailRequest) {
-
-        try {
-            String response = userService.email(emailRequest.email());
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            LOGGER.warn(e.getMessage());
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        return ResponseEntity.ok(userService.email(emailRequest.email()));
     }
 
     @PostMapping("verify-email")
@@ -80,19 +73,15 @@ public class UserController {
     public ResponseEntity<Map<String, String>> applyToBeACustomer(@ModelAttribute ApplicationDTO applicationDTO,
             @RequestParam("signature") MultipartFile signature,
             @RequestParam("image") MultipartFile image,
-            @RequestParam("card") MultipartFile card) {
+            @RequestParam("card") MultipartFile card) throws java.io.IOException {
         LOGGER.info("Inside method");
-        try {
-            if (!otpService.consumeVerifiedEmail(applicationDTO.email())) {
-                throw new RuntimeException();
-            }
-            String s = userService.applyCustomer(applicationDTO, image, card, signature);
-            Map<String, String> response = new HashMap<>();
-            response.put("message", s);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().build();
+        if (!otpService.consumeVerifiedEmail(applicationDTO.email())) {
+            throw new IllegalArgumentException("Email not verified or verification expired");
         }
+        String s = userService.applyCustomer(applicationDTO, image, card, signature);
+        Map<String, String> response = new HashMap<>();
+        response.put("message", s);
+        return ResponseEntity.ok(response);
     }
 
     @PreAuthorize("@securityService.ownsCustomerId(authentication.name, #id)")
@@ -127,33 +116,21 @@ public class UserController {
     /* TODO: This end-point might get suspension */
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PutMapping("withdraw")
-    public ResponseEntity<?> withdraw(@RequestBody @Valid WithdrawDTO withdrawDTO) {
-        try {
-            Transaction transaction = userService.withdraw(withdrawDTO);
-            if (transaction == null)
-                return ResponseEntity.notFound().build();
-            return ResponseEntity.ok(transaction);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
+    public ResponseEntity<Transaction> withdraw(@RequestBody @Valid WithdrawDTO withdrawDTO) {
+        Transaction transaction = userService.withdraw(withdrawDTO);
+        if (transaction == null)
+            return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(transaction);
     }
 
     /* TODO: This end-point might get suspension */
     @PreAuthorize("@securityService.ownsAccount(authentication.name, #withdrawDTO.accountNumber())")
     @PostMapping("deposit")
     public ResponseEntity<String> deposit(@RequestBody @Valid WithdrawDTO withdrawDTO) {
-        try {
-            Transaction transaction = userService.deposit(withdrawDTO);
-            if (transaction == null)
-                return ResponseEntity.notFound().build();
-            return ResponseEntity.ok("Deposit Successful");
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
+        Transaction transaction = userService.deposit(withdrawDTO);
+        if (transaction == null)
+            return ResponseEntity.notFound().build();
+        return ResponseEntity.ok("Deposit Successful");
     }
 
     /* TODO: Test this endpoint and it's functionality o: DONE */

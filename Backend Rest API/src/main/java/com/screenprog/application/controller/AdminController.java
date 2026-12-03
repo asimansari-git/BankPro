@@ -46,15 +46,11 @@ public class AdminController {
      * */
     @PostMapping("login")
     public ResponseEntity<Verified> login(@RequestBody Users user){
-        try {
-            String token = service.verify(user);
-            String path = null;
-            if (token != null)
-                path = service.getPath(user);
-            return ResponseEntity.ok(new Verified(token, path));
-        } catch (AuthenticationException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+        String token = service.verify(user);
+        String path = null;
+        if (token != null)
+            path = service.getPath(user);
+        return ResponseEntity.ok(new Verified(token, path));
     }
 
 
@@ -84,12 +80,8 @@ public class AdminController {
     @PostMapping("register")
     public ResponseEntity<String> adminRegister(@RequestBody @Valid AdminRegisterDTO adminRegisterDTO){
         LOGGER.info("Got into admin register");
-        try {
-            service.registerAdmin(adminRegisterDTO);
-            return ResponseEntity.ok("Admin Created Successfully");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+        service.registerAdmin(adminRegisterDTO);
+        return ResponseEntity.ok("Admin Created Successfully");
     }
 
     /**
@@ -97,16 +89,11 @@ public class AdminController {
      * @return String message 'Created successfully' */
     @PostMapping("/add-one-staff")
     public ResponseEntity<String> addStaff(@RequestBody Staff staff, UriComponentsBuilder ucb){
-        try {
-            Staff staff1 = service.addStaff(staff);
-            URI locationOfStaff = ucb.path("admin/get-staff/{id}")
-                    .buildAndExpand(staff1.getStaffId().toString())
-                    .toUri();
-            return ResponseEntity.created(locationOfStaff).body("Created successfully");
-        } catch (Exception e){
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
-
+        Staff staff1 = service.addStaff(staff);
+        URI locationOfStaff = ucb.path("admin/get-staff/{id}")
+                .buildAndExpand(staff1.getStaffId().toString())
+                .toUri();
+        return ResponseEntity.created(locationOfStaff).body("Created successfully");
     }
 
     @GetMapping("get-staff/{id}")
