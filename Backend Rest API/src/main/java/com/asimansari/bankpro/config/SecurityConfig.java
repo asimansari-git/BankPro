@@ -40,8 +40,8 @@ public class SecurityConfig {
                         .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'"))
                         .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000)))
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/actuator/health/**", "/user/register",
-                                "/admin/login", "/user/email", "/user/verify-email",
+                        .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
+                                "/user/register", "/admin/login", "/user/email", "/user/verify-email",
                                 "/user/forgot-pass-email", "/user/forgot-pass-change")
                         .permitAll()
                         .requestMatchers("/actuator/**")
