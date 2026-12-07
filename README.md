@@ -1,133 +1,153 @@
-# BankPro Documentation
+# BankPro — Bank Account Management System
 
 ## Project Overview
-The Bank Account Management System is a web-based application designed to streamline banking operations for admins, staff, and users. This system includes a secure backend built with Java Spring Boot and a frontend developed for user interaction. The project is currently under development, with several features already functional and others planned for future updates.
-- Frontend is live on [Netlify](https://resonant-caramel-052c2b.netlify.app)
-- Backend is live on [Render](https://bankpro.onrender.com)
+
+BankPro is a full-stack banking application designed to streamline core banking operations for admins, staff, and customers. The **backend REST API is complete**, built with **Java 25** and **Spring Boot 4.1.1** using a feature-first modular architecture, stateless JWT authentication with token-version revocation, pessimistic and optimistic database locking for concurrency safety, Flyway schema migrations, RFC 7807 `ProblemDetail` error handling, OpenAPI/Swagger documentation, and Prometheus/Actuator observability.
+
+- **Frontend (Live):** [Netlify](https://resonant-caramel-052c2b.netlify.app)
+- **Backend (Live):** [Render](https://bankpro.onrender.com)
+- **API Javadoc:** [Documentation/index.html](Documentation/index.html)
+
+---
+
+## Tech Stack & Architecture
+
+- **Backend:** Java 25 (Virtual Threads enabled), Spring Boot 4.1.1, Spring Web MVC, Spring Data JPA, Spring Security, Spring Validation, Spring Mail
+- **Database & Migrations:** PostgreSQL, Flyway (`V1__init_schema.sql`, `V2__add_token_version.sql`, `V3__add_fk_indexes.sql`), `BigDecimal` monetary arithmetic, `@Lock(LockModeType.PESSIMISTIC_WRITE)` with deterministic lock ordering, and `@Version` optimistic locking
+- **Security:** Stateless JWT (`jjwt`), `tokenVersion` revocation on password change, method-level `@PreAuthorize` ownership checks (`SecurityService`), BCrypt password hashing, rate limiting (`429 Too Many Requests`), and security response headers (CSP, HSTS)
+- **API & Observability:** `springdoc-openapi-starter-webmvc-ui` (`/swagger-ui/index.html`, `/v3/api-docs`), RFC 7807 `ProblemDetail` via `@RestControllerAdvice`, Spring Boot Actuator (`/actuator/health/**`, `metrics`, `prometheus`)
+- **Testing & CI:** JUnit 5, Mockito, `@WebMvcTest` security slices, Testcontainers PostgreSQL concurrency/migration integration tests, multi-stage non-root `Dockerfile`, and GitHub Actions (`.github/workflows/ci.yml`)
+
+### Repository Structure
+
+- `Backend Rest API/` — Spring Boot backend (`com.asimansari.bankpro`: `account`, `application`, `auth`, `customer`, `notification`, `staff`, `transaction`, `config`, `shared`)
+- `Front-end/` — Static HTML/CSS/JS client interface
+- `Documentation/` — Generated Javadoc HTML for `com.asimansari.bankpro`
+- `docs/adr/` — Architecture Decision Records (`001-feature-first-structure.md`)
+- `Data-Volume/` — Optional PostgreSQL sample dump (`db_backup.dump`)
+
 ---
 
 ## Features
 
 ### Admin
-- Access to all API endpoints.
+- Full administrative access, including registering staff and admin accounts and managing system operations.
 
 ### Staff
-- Restricted to staff and user-related endpoints.
-- Responsible for verifying or rejecting user applications.
-- Manages deposits, withdrawals, and account creation.
-- Can view all account details, customer details, and transactions.
-- Handles operations such as adding customers, removing customers, removing accounts, and closing or suspending accounts (pending frontend implementation).
+- Reviews and approves or rejects customer registration applications.
+- Manages customer onboarding, deposits, withdrawals, transfers, and account creation.
+- Views paginated account, customer, and transaction records.
 
-### User
-- Restricted to user-related endpoints.
-- Can register, log in, and create accounts.
-- Needs staff assistance for depositing money to activate accounts.
-- Can transfer money to another account.
-- Can view account details and transaction history.
+### User (Customer)
+- Registers via email OTP verification, logs in with JWT authentication, and opens bank accounts.
+- Transfers funds between active accounts, deposits/withdraws with PIN verification, and views account balances and transaction history.
+- Changes password (automatically revoking prior JWTs via `tokenVersion`) or resets a forgotten password via OTP.
 
 ### Public Endpoints
-- Login
-- Email verification
-- OTP validation
-- Registration form
-- Forgot password
+- Login (`/auth/login` / `/login`)
+- Email verification & OTP validation
+- Customer application / registration form
+- Forgot password & OTP reset
+- OpenAPI UI (`/swagger-ui/index.html`, `/v3/api-docs`) and Actuator health probes (`/actuator/health/**`)
 
 ### Registration Workflow
-1. User provides a valid email address.
-2. An OTP is sent to the provided email.
-3. User verifies OTP and fills out the registration form, including setting a password.
-4. After submission, the user receives an email confirming the application is under review.
-5. Staff reviews and either approves or rejects the application.
-6. Upon approval, the user receives an email with their customer ID.
-7. User logs in and creates an account, with initial deposits facilitated by staff.
+1. User provides a valid email address and requests an OTP.
+2. User verifies the OTP and submits the registration/application form with a password.
+3. User receives an email confirming the application is under review.
+4. Staff reviews and approves or rejects the application.
+5. Upon approval, the user receives their customer ID by email, logs in, and opens an account (with initial deposits facilitated by staff).
 
 ---
 
 ## How to Run the Project
 
-#### Prerequisites
-- Download the `.rar` file from [releas v1.0.3](https://github.com/screenprog/BankPro/releases) section, which contains:
-  - Backend Rest API
-  - Data-Volume
-  - Front-end folder
-  
+### Prerequisites
+- **JDK 25** (for local backend runs or builds)
+- **PostgreSQL** (or Docker for Testcontainers / containerized deployment)
+- **Docker** *(optional, for container builds)*
+
 ### Database Setup
+Create an empty PostgreSQL database. Flyway automatically applies all schema migrations on startup (`ddl-auto: validate` by default):
 
-#### Prerequisites
-- [PostgreSQL](https://www.postgresql.org/docs/)
-#### Steps
-1. **Create a Database**:
+```sql
+CREATE DATABASE bankpro;
+```
 
-   Login into your postgres account and run the following command:
+*(Optional)* To restore sample data from `Data-Volume/db_backup.dump`:
 
-    ```CREATE DATABASE <database_name>;```
+```bash
+pg_restore -U <username> -d <database_name> -h <hostname> -p <port> -W ./Data-Volume/db_backup.dump
+```
 
-2. **Import Data**:
-   Navigate to Data-Volume folder which contains the `backup.dump` file and run the following command to import the data:
-   ```
-   pg_restore -U <username> -d <database_name> -h <hostname> -p <port> -W ./db_backup.dump
-   ```
+### Environment Variables
 
-3. **Verify the Database**:
-   ```
-   psql -U <username> -d <database_name>;
-   ```
+| Variable | Required | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `DATASOURCE_URL` | Yes | — | JDBC URL (e.g. `jdbc:postgresql://localhost:5432/bankpro`) |
+| `DATASOURCE_USERNAME` | Yes | — | PostgreSQL username |
+| `DATASOURCE_PASSWORD` | Yes | — | PostgreSQL password |
+| `SECRET_KEY` | Yes | — | 256-bit (≥32-char) JWT signing secret |
+| `ADMIN_PASSWORD` | Yes | — | Initial admin password (minimum 12 characters) |
+| `ADMIN_USERNAME` | No | `admin` | Initial admin username |
+| `JWT_EXPIRY_DURATION` | No | `1800000` | JWT lifetime in milliseconds (30 minutes) |
+| `MY_EMAIL` | Yes | — | SMTP sender email address |
+| `MY_EMAIL_APP_PASS` | Yes | — | SMTP email password or app password |
+| `MAIL_HOST` | Yes | — | SMTP host (e.g. `smtp.gmail.com`) |
+| `MAIL_PORT` | Yes | — | SMTP port (e.g. `587`) |
+| `FRONTEND_URL` | Yes | — | Allowed CORS origin (e.g. `http://127.0.0.1:5500`) |
+| `JPA_DDL_AUTO` | No | `validate` | Hibernate DDL mode |
+| `JPA_SHOW_SQL` | No | `false` | Log formatted SQL queries |
 
-### Backend REST API Setup
+### Running the Backend
 
-#### Prerequisites
-- [JDK version 21](https://www.oracle.com/in/java/technologies/downloads/#java21) or any latest one
+**Using Maven Wrapper:**
+```bash
+cd "Backend Rest API"
+./mvnw spring-boot:run
+```
 
+**Using Docker:**
+```bash
+docker build -t bankpro "Backend Rest API"
+docker run -p 8080:8080 --env-file .env bankpro
+```
 
-### Enviroment variables:
-- DATASOURCE_URL = `jdbc:<database_url>`
-- DATASOURCE_USERNAME = `database_username`
-- DATASOURCE_PASSWORD = `databse_password`
-- MY_EMAIL = `your email id`
-- MY_EMAIL_APP_PASS = `email app password or email password`
-- MAIL_HOST = `smtp.gmail.com` is a gmail host
-- MAIL_PORT = `587` is a gmail port
-- FRONTEND_URL = `http://127.0.0.1:5500`
+Once running, interactive API documentation is available at `http://localhost:8080/swagger-ui/index.html` and health probes at `http://localhost:8080/actuator/health`.
 
-#### Steps
-1. Navigate to Backend Rest API folder which contains the jar file.
-2. Run the jar file:
-   ```
-   java -jar BankPro-v1.0.3.jar
-   ```
+### Running Tests
+
+```bash
+cd "Backend Rest API"
+./mvnw test
+```
+
+Unit tests and `@WebMvcTest` security slice tests run without external dependencies. `BankProPostgresIntegrationTest` (Flyway validation + multi-threaded concurrency tests) runs automatically when Docker is available.
+
 ### Frontend Setup
-
-#### Prerequisites
-- [VS Code](https://code.visualstudio.com/) with [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension
-
-#### Steps
-1. Open the `index.html` file in VS Code.
-2. Run the file using the Live Server extension.
+1. Open `Front-end/index.html` in VS Code.
+2. Serve it using the [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension (default `http://127.0.0.1:5500`).
 
 ---
 
-## Project Access
+## Regenerating Javadoc
 
-### Staff Credentials
-- Email: `harsh.deep@example.com`
-- Password: `harsh@123`
-- Email: `deepak.joshi@example.com`
-- Password: `deepak@123`
+To regenerate the static Javadoc site in `Documentation/` from `Backend Rest API/src/main/java`:
 
-### User Credentials
-- Customer ID: `<customer_id>`
-- Password: `<name>@123` (where <name> is the customer's name)
----
-
-## Future Updates
-- User login functionality using email ID and customer ID both.
-- Development of the admin interface for the frontend.
+```bash
+cd "Backend Rest API" && ./mvnw dependency:build-classpath -o -Dmdep.outputFile=/tmp/cp.txt && cd ..
+rm -rf Documentation/*
+javadoc -d Documentation \
+  -sourcepath "Backend Rest API/src/main/java" \
+  -subpackages com.asimansari.bankpro \
+  -cp "$(cat /tmp/cp.txt)" \
+  -encoding UTF-8 -charset UTF-8 \
+  -splitindex -use -author -version \
+  -windowtitle "BankPro API Documentation" \
+  -doctitle "BankPro Backend REST API (v1.0.3)"
+```
 
 ---
 
 ## Contributions
-Contributions to the project are welcome! Future updates and new features will be pushed to the repository. For any issues or suggestions, feel free to raise an issue in the repository or contact me.
 
----
-
-For more details, refer to the project files and codebase.
+Contributions, issues, and suggestions are welcome. Feel free to open an issue or submit a pull request.
