@@ -24,7 +24,6 @@ BankPro is a full-stack banking application designed to streamline core banking 
 - `Front-end/` — Static HTML/CSS/JS client interface
 - `Documentation/` — Generated Javadoc HTML for `com.asimansari.bankpro`
 - `docs/adr/` — Architecture Decision Records (`001-feature-first-structure.md`)
-- `Data-Volume/` — Optional PostgreSQL sample dump (`db_backup.dump`)
 
 ---
 
@@ -71,12 +70,6 @@ Create an empty PostgreSQL database. Flyway automatically applies all schema mig
 
 ```sql
 CREATE DATABASE bankpro;
-```
-
-*(Optional)* To restore sample data from `Data-Volume/db_backup.dump`:
-
-```bash
-pg_restore -U <username> -d <database_name> -h <hostname> -p <port> -W ./Data-Volume/db_backup.dump
 ```
 
 ### Environment Variables
